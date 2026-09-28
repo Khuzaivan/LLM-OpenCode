@@ -45,4 +45,29 @@ return [
         'key' => env('OPENROUTER_API_KEY', ''),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | T-Nose XAI (FastAPI)
+    |--------------------------------------------------------------------------
+    | Service Python untuk model black-box + Explainable AI. Dijalankan lewat
+    | scripts\start-tnose.ps1 sebelum membuka halaman /teh.
+    */
+    'tnose' => [
+        'url'     => env('TNOSE_XAI_URL', 'http://127.0.0.1:5007'),
+        'timeout' => (int) env('TNOSE_XAI_TIMEOUT', 120),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Google Gemini
+    |--------------------------------------------------------------------------
+    | Dipakai untuk menyusun narasi aroma dari keluaran XAI. Prompt-nya
+    | membatasi klaim dan keluarannya divalidasi ulang di sisi server.
+    */
+    'gemini' => [
+        'key'     => env('GEMINI_API_KEY', ''),
+        'model'   => env('GEMINI_MODEL', 'gemini-3.8-flash'),
+        'timeout' => (int) env('GEMINI_TIMEOUT', 90),
+    ],
+
 ];

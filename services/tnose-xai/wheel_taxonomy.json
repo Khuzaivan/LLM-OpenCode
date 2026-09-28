@@ -1,0 +1,361 @@
+{
+  "schema_version": "1.0",
+  "provisional": true,
+  "provisional_reason": "Tea-Tasting-Wheel.pdf adalah file Adobe Illustrator dengan seluruh teks diubah menjadi outline vektor (0 /Font, 0 operator BT, 0 objek gambar). Tidak ada pustaka PDF yang dapat mengekstrak teksnya, sehingga istilah wheel asli belum dapat ditranskripsi. Taksonomi di bawah memakai struktur roda aroma teh 3-cincin yang lazim (kategori > subkategori > deskriptor) dengan istilah berkonsonan teh hijau Indonesia, dan pemetaan sensor/VOC disandarkan pada paper sumber. Ganti file ini dengan hasil transkripsi visual wheel asli bila screenshot tersedia.",
+  "replacement_instructions": "Salin struktur yang sama (categories / subcategories / descriptors). Field wajib per descriptor: id, label, category, subcategory, sensors, vocals, confidence. Jalankan `python wheel.py --verify` setelah mengganti untuk memastikan tidak ada sensor di luar config.SENSORS dan semua parent konsisten.",
+  "source": {
+    "wheel_file": "Ilmu Data/Tea-Tasting-Wheel.pdf",
+    "wheel_title": "Tea Aroma Wheel",
+    "wheel_extractable_text": false,
+    "sensor_basis": "Wijaya et al., 'Electronic Nose and Optimized Machine Learning Algorithms for Noninfused Aroma-Based Quality Identification of Gambung', IEEE Sensors Journal 24(2), 15 Januari 2024, pp. 1880-1888.",
+    "sensor_basis_finding": "Tiga sensor dengan perbedaan paling signifikan antara teh good dan defect adalah MQ3, TGS2620, dan MQ138; konsentrasi alkohol disebut sebagai biomarker paling signifikan untuk identifikasi mutu teh.",
+    "vocab_basis": "Senyawa aroma teh hijau yang disebut paper: linalool, geraniol, benzyl alcohol, phenylethyl alcohol, 2-acetylpyrrole, 4-vinylphenol, dan nonanal (aroma rose-orange).",
+    "category_basis": "Enam atribut aroma teh yang lazim dipakai pada roda aroma teh dalam studi aroma wheel teh (floral, fruity, green, woody, roasted, other), dilengkapi kategori 'other' untuk aroma fermentasi-alkohol dan off-note.",
+    "standard": "SNI 3945:2016 (teh hijau, mengacu ISO 11287)"
+  },
+  "rings": ["category", "subcategory", "descriptor"],
+  "confidence_scale": ["rendah", "sedang", "tinggi"],
+  "scoring": {
+    "primary_signal": "z-score sensor terhadap mean seluruh 15 sampel",
+    "saturation_z": 2.0,
+    "min_sensors_elevated": 1,
+    "note": "intensity = rata-rata max(z, 0) dari sensor pendukung, dinormalisasi terhadap saturation_z. evidences diisi dari absolut kontribusi SHAP (fallback LIME) sehingga alasanXQAI tetap dapat diverifikasi."
+  },
+  "categories": [
+    {
+      "id": "floral",
+      "label": "Floral",
+      "label_id": "Bunga",
+      "description": "Aroma bunga: melati, mawar, dan bunga lain. Didominasi terpena alkohol (linalool, geraniol).",
+      "typical_sensors": ["MQ138", "MQ135", "TGS2602"]
+    },
+    {
+      "id": "fruity",
+      "label": "Fruity",
+      "label_id": "Buah",
+      "description": "Aroma buah: sitrus/saroteng, apel, dan buah manis. Didominasi ester dan alkohol fruktos.",
+      "typical_sensors": ["MQ6", "MQ3", "TGS2602"]
+    },
+    {
+      "id": "green",
+      "label": "Green / Herbal",
+      "label_id": "Hijau / Herba",
+      "description": "Aroma hijau-fresh: rumput, herba, dan note menyerupai daun/kubis. Didominasi aldehida C6 dan alkohol.",
+      "typical_sensors": ["MQ4", "TGS2620", "MQ138"]
+    },
+    {
+      "id": "woody",
+      "label": "Woody / Earthy",
+      "label_id": "Kayu / Tanah",
+      "description": "Aroma kayu dan tanah. Didominasi sesquiterpen (guaiol) dan senyawa tanah.",
+      "typical_sensors": ["MQ138", "MQ135", "MQ6"]
+    },
+    {
+      "id": "roasted",
+      "label": "Roasted / Smoky",
+      "label_id": "Panggang / Asap",
+      "description": "Aroma panggang dan asap. Didominasi furfural, pirazin, dan fenol. Indikasi proses pemanasan berlebih.",
+      "typical_sensors": ["MQ2", "MQ7", "MQ5"]
+    },
+    {
+      "id": "other",
+      "label": "Other / Sweet / Off-note",
+      "label_id": "Lainnya / Manis / Off-note",
+      "description": "Aroma manis (vanila, madu, alkohol fermentasi) serta off-note seperti lumut dan 4-vinylphenol.",
+      "typical_sensors": ["MQ3", "TGS2602", "MQ135"]
+    }
+  ],
+  "subcategories": [
+    { "id": "melati", "label": "Jasmine", "label_id": "Melati", "category": "floral" },
+    { "id": "mawar", "label": "Rose", "label_id": "Mawar", "category": "floral" },
+    { "id": "bunga_lain", "label": "Other floral", "label_id": "Bunga lain", "category": "floral" },
+    { "id": "sitrus", "label": "Citrus", "label_id": "Sitrus", "category": "fruity" },
+    { "id": "buah_eksotis", "label": "Exotic fruit", "label_id": "Buah eksotis", "category": "fruity" },
+    { "id": "buah_manis", "label": "Sweet fruit", "label_id": "Buah manis", "category": "fruity" },
+    { "id": "rumput_herba", "label": "Grassy / Herbal", "label_id": "Rumput / Herba", "category": "green" },
+    { "id": "sayur", "label": "Vegetables", "label_id": "Sayur", "category": "green" },
+    { "id": "kayu", "label": "Woody", "label_id": "Kayu", "category": "woody" },
+    { "id": "akar_tanah", "label": "Rooty / Earthy", "label_id": "Akar / Tanah", "category": "woody" },
+    { "id": "panggang", "label": "Roasted", "label_id": "Panggang", "category": "roasted" },
+    { "id": "manis", "label": "Sweet", "label_id": "Manis", "category": "other" },
+    { "id": "off_note", "label": "Off-note", "label_id": "Off-note", "category": "other" }
+  ],
+  "descriptors": [
+    {
+      "id": "melati",
+      "label": "Melati",
+      "label_en": "Jasmine",
+      "category": "floral",
+      "subcategory": "melati",
+      "sensors": ["MQ138", "MQ135", "TGS2602"],
+      "vocals": ["linalool", "geraniol", "benzyl acetate", "benzyl alcohol"],
+      "confidence": "sedang",
+      "basis": "MQ138 dan MQ135 respons kuat terhadap VOC aromatik; linalool dan geraniol adalah penanda floral teh hijau menurut paper sumber.",
+      "claim_limit": "Indikasi kecenderungan aroma floral, bukan deteksi linalool spesifik."
+    },
+    {
+      "id": "mawar",
+      "label": "Mawar",
+      "label_en": "Rose",
+      "category": "floral",
+      "subcategory": "mawar",
+      "sensors": ["MQ138", "MQ135", "MQ6"],
+      "vocals": ["geraniol", "citronellol", "phenylethyl alcohol", "nonanal"],
+      "confidence": "sedang",
+      "basis": "Nonanal disebut paper sebagai senyawa aroma rose-orange; geraniol dan phenylethyl alcohol adalah aroma mawar teh hijau.",
+      "claim_limit": "Nonanal dapat muncul pada aroma buah/sitrus juga, jadi atribusinya tidak tunggal."
+    },
+    {
+      "id": "bunga_lain",
+      "label": "Bunga Lain",
+      "label_en": "Other Floral",
+      "category": "floral",
+      "subcategory": "bunga_lain",
+      "sensors": ["MQ138", "MQ135"],
+      "vocals": ["linalool", "2-phenylethanol", "terpinen-4-ol"],
+      "confidence": "rendah",
+      "basis": "Termasuk monoterpen alkohol yang juga menyumbang aroma hijau, sehingga tumpang tindih dengan kategori green.",
+      "claim_limit": "Sangat tumpang tindih dengan melati dan mawar; hanya dilaporkan sebagai aroma floral umum."
+    },
+    {
+      "id": "sitrus_lemon",
+      "label": "Sitrus Lemon",
+      "label_en": "Citrus Lemon",
+      "category": "fruity",
+      "subcategory": "sitrus",
+      "sensors": ["MQ4", "TGS2620", "MQ3"],
+      "vocals": ["limonene", "citral", "linalool", "citronellal"],
+      "confidence": "sedang",
+      "basis": "TGS2620 merupakan salah satu dari tiga sensor pembeda terkuat pada paper sumber dan responsif terhadap hidrokarbon ringan.",
+      "claim_limit": "MQ4/TGS2620 juga responsif terhadap hidrokarbon non-aromatik lain."
+    },
+    {
+      "id": "saroteng",
+      "label": "Saroteng",
+      "label_en": "Lemongrass",
+      "category": "fruity",
+      "subcategory": "sitrus",
+      "sensors": ["MQ4", "TGS2620", "MQ3"],
+      "vocals": ["citral", "myrcene", "geraniol"],
+      "confidence": "sedang",
+      "basis": "Sitral adalah penanda aroma serut wangi; profilnya tumpang tindih kuat dengan sitrus lemon.",
+      "claim_limit": "Tidak dapat dibedakan dari sitrus lemon hanya dengan sensor MOS non-selektif."
+    },
+    {
+      "id": "apel",
+      "label": "Apel",
+      "label_en": "Apple",
+      "category": "fruity",
+      "subcategory": "buah_eksotis",
+      "sensors": ["MQ6", "MQ3", "TGS2602"],
+      "vocals": ["hexyl acetate", "2-methylbutyl acetate", "butan-1-ol", "ethyl acetate"],
+      "confidence": "sedang",
+      "basis": "Ester butirat dan asetat adalah aroma apel khas; MQ3 dan TGS2602 sangat responsif terhadap alkohol.",
+      "claim_limit": "Ester fruity tidak dapat diidentifikasi spesifik oleh MOS."
+    },
+    {
+      "id": "melon",
+      "label": "Melon",
+      "label_en": "Melon",
+      "category": "fruity",
+      "subcategory": "buah_eksotis",
+      "sensors": ["MQ6", "MQ3"],
+      "vocals": ["ethyl acetate", "propyl acetate", "C4-C8 esters"],
+      "confidence": "rendah",
+      "basis": "Aroma melon didominasi ester alifatik rantai pendek yang juga terdapat pada aroma apel.",
+      "claim_limit": "Sangat mungkin tumpang tindih dengan aroma apel; keyakinan rendah."
+    },
+    {
+      "id": "buah_manis",
+      "label": "Buah Manis",
+      "label_en": "Sweet Fruit",
+      "category": "fruity",
+      "subcategory": "buah_manis",
+      "sensors": ["MQ6", "MQ135", "TGS2602"],
+      "vocals": ["ethyl acetate", "furfural", "furanones"],
+      "confidence": "rendah",
+      "basis": "Kategori luas untuk aroma buah yang tidak secara spesifik terpisah oleh array sensor ini.",
+      "claim_limit": "Kategori residual, bukan deskriptor spesifik."
+    },
+    {
+      "id": "rumput",
+      "label": "Rumput Hijau",
+      "label_en": "Grassy Green",
+      "category": "green",
+      "subcategory": "rumput_herba",
+      "sensors": ["MQ4", "TGS2620"],
+      "vocals": ["cis-3-hexenol", "hexanal", "cis-3-hexenyl acetate", "1-octen-3-ol"],
+      "confidence": "sedang",
+      "basis": "Aldehida dan alkohol C6 adalah penanda aroma hijau/rumput pada teh hijau; TGS2620 termasuk tiga sensor pembeda utama pada paper sumber.",
+      "claim_limit": "Aroma hijau juga muncul pada aroma herbal; keduanya tidak dapat dipisahkan."
+    },
+    {
+      "id": "herba",
+      "label": "Herba",
+      "label_en": "Herbal",
+      "category": "green",
+      "subcategory": "rumput_herba",
+      "sensors": ["MQ4", "TGS2620", "MQ138"],
+      "vocals": ["linalool", "terpinen-4-ol", "camphor", "1,8-cineole"],
+      "confidence": "sedang",
+      "basis": "Terpenol dan cineol memberi aroma herbal; MQ138 ditambahkan karena responsif terhadap VOC aromatik herbal.",
+      "claim_limit": "Sangat tumpang tindih dengan aroma rumput dan sebagian aroma floral."
+    },
+    {
+      "id": "kubis",
+      "label": "Kubis / Sayur",
+      "label_en": "Cabbage / Vegetables",
+      "category": "green",
+      "subcategory": "sayur",
+      "sensors": ["MQ135", "MQ6", "TGS2602"],
+      "vocals": ["dimethyl sulfide", "dimethyl trisulfide", "3-hexenol"],
+      "confidence": "rendah",
+      "basis": "Senyawa sulfur memberi aroma kubis pada teh; MQ135 dan MQ6 cukup responsif terhadap VOC sulfur dan alkohol.",
+      "claim_limit": "Indikasi lemah; array sensor ini tidak memiliki pemisahan khusus untuk senyawa sulfur."
+    },
+    {
+      "id": "daun_basah",
+      "label": "Daun Basah",
+      "label_en": "Green Leaf",
+      "category": "green",
+      "subcategory": "sayur",
+      "sensors": ["MQ4", "TGS2620", "MQ2"],
+      "vocals": ["cis-3-hexenol", "hexanal", "1-hexen-3-ol"],
+      "confidence": "rendah",
+      "basis": "Profil aldehida C6 yang mendekati aroma daun segar; MQ2 ditambahkan karena rekon aldehida bila terjadi oksidasi.",
+      "claim_limit": "Tidak dapat dibedakan dari aroma rumput pada tingkat keyakinan tinggi."
+    },
+    {
+      "id": "kayu_kering",
+      "label": "Kayu Kering",
+      "label_en": "Dry Woody",
+      "category": "woody",
+      "subcategory": "kayu",
+      "sensors": ["MQ138", "MQ135", "MQ6"],
+      "vocals": ["guaiol", "alpha-muurolene", "gamma-terpinene", "beta-caryophyllene"],
+      "confidence": "sedang",
+      "basis": "Sesquiterpen dan monoterpen kayu merupakan penyumbang aroma woody pada teh; literatur aroma wheel teh melaporkan woody didominasi guaiol dan alpha-muurolene.",
+      "claim_limit": "Guaiol tidak dapat dideteksi langsung oleh MOS; atribusi hanya lewat pola respons tak selektif."
+    },
+    {
+      "id": "kayu_manis",
+      "label": "Kayu Manis",
+      "label_en": "Sweet Woody",
+      "category": "woody",
+      "subcategory": "kayu",
+      "sensors": ["MQ138", "TGS2602", "MQ6"],
+      "vocals": ["alpha-muurolene", "linalool", "benzyl alcohol"],
+      "confidence": "rendah",
+      "basis": "Kombinasi profil kayu dan alkohol yang memberi kesan manis hangat.",
+      "claim_limit": "Kategori turunan yang masih memerlukan validasi panelis."
+    },
+    {
+      "id": "tanah",
+      "label": "Tanah",
+      "label_en": "Earthy",
+      "category": "woody",
+      "subcategory": "akar_tanah",
+      "sensors": ["MQ135", "TGS2620", "MQ4"],
+      "vocals": ["geosmin", "2-acetylpyrrole", "2-acetylfuran"],
+      "confidence": "rendah",
+      "basis": "2-acetylpyrrole disebut eksplisit dalam paper sumber sebagai senyawa aroma teh hijau bersama linalool dan geraniol.",
+      "claim_limit": "Aroma tanah juga menjadi karakter off-note pada teh yang tidak layak; konteks mutu harus diperiksa terpisah."
+    },
+    {
+      "id": "karamel",
+      "label": "Karamel",
+      "label_en": "Caramel",
+      "category": "roasted",
+      "subcategory": "panggang",
+      "sensors": ["MQ2", "MQ7", "MQ5"],
+      "vocals": ["furfural", "5-methylfurfural", "furaneol"],
+      "confidence": "sedang",
+      "basis": "MQ2 dan MQ7 responsif kuat terhadap gas pembakaran dan produk pirolisis; furfural adalah penanda aroma karamel.",
+      "claim_limit": "Elevasi MQ2/MQ7 juga dapat berasal dari proses pengeringan, bukan hanya karamelisasi teh."
+    },
+    {
+      "id": "toast",
+      "label": "Panggang / Toast",
+      "label_en": "Toast",
+      "category": "roasted",
+      "subcategory": "panggang",
+      "sensors": ["MQ2", "MQ7", "MQ5"],
+      "vocals": ["pyrazines", "2-acetyl-1-pyrroline", "furfural"],
+      "confidence": "rendah",
+      "basis": "Pemanasan berlebihan memunculkan aroma toast; MQ5 dan MQ7 mendeteksi gas ringan hasil pembakaran.",
+      "claim_limit": "Sangat tumpang tindih dengan karamel pada array MOS ini."
+    },
+    {
+      "id": "asap",
+      "label": "Asap / Hangus",
+      "label_en": "Smoky / Burnt",
+      "category": "roasted",
+      "subcategory": "panggang",
+      "sensors": ["MQ2", "MQ7", "MQ5"],
+      "vocals": ["phenol", "guaiacol", "4-ethylphenol", "4-vinylphenol"],
+      "confidence": "sedang",
+      "basis": "Fenol dan guaikol adalah penanda aroma asap teh; 4-vinylphenol juga disebut paper sebagai senyawa aroma teh hijau.",
+      "claim_limit": "Asap adalah indikasi cacat proses, bukan karakter aroma yang desirable."
+    },
+    {
+      "id": "vanila",
+      "label": "Vanila",
+      "label_en": "Vanilla",
+      "category": "other",
+      "subcategory": "manis",
+      "sensors": ["MQ135", "TGS2602", "MQ6"],
+      "vocals": ["vanillin", "vanillyl alcohol"],
+      "confidence": "rendah",
+      "basis": "Aroma vanila muncul pada teh dengan karakter manis-gurih; profilnya didominasi alkohol dan VOC aromatik.",
+      "claim_limit": "Vanillin undetectable pada konsentrasi aroma teh; atribusi sangat lemah."
+    },
+    {
+      "id": "madu",
+      "label": "Madu",
+      "label_en": "Honey",
+      "category": "other",
+      "subcategory": "manis",
+      "sensors": ["MQ3", "TGS2602", "MQ135"],
+      "vocals": ["phenylethyl alcohol", "3-oxo-alpha-ionol", "benzyl alcohol"],
+      "confidence": "sedang",
+      "basis": "Phenylethyl alcohol (feniletil alkohol) disebut paper sebagai senyawa aroma teh hijau dan merupakan penyumbang aroma madu.",
+      "claim_limit": "Tumpang tindih dengan aroma floral kategori bunga_lain."
+    },
+    {
+      "id": "alkohol",
+      "label": "Alkohol / Fermentasi",
+      "label_en": "Alcohol / Fermented",
+      "category": "other",
+      "subcategory": "manis",
+      "sensors": ["MQ3", "TGS2602", "MQ6", "MQ138"],
+      "vocals": ["ethanol", "methanol", "isopropanol"],
+      "confidence": "tinggi",
+      "basis": "Paper sumber menyatakan MQ3, TGS2620, dan MQ138 sebagai tiga sensor pembeda terkuat dan menyebut konsentrasi alkohol sebagai biomarker paling signifikan. MQ3 dan TGS2602 adalah sensor alkohol paling sensitif pada array ini.",
+      "claim_limit": "Ini yang paling kuat terdukung sensor, namun tetap indikasi alkohol, bukan uji organoleptik."
+    },
+    {
+      "id": "lumut",
+      "label": "Lumut / Basah",
+      "label_en": "Mossy / Musty",
+      "category": "other",
+      "subcategory": "off_note",
+      "sensors": ["MQ4", "MQ135", "TGS2620"],
+      "vocals": ["geosmin", "2-acetylpyrrole", "linalool (rasio rendah)"],
+      "confidence": "rendah",
+      "basis": "Geosmin dan 2-acetylpyrrole Combination menghasilkan aroma lumut/tanah pada teh; profilnya tumpang tindih dengan aroma tanah.",
+      "claim_limit": "Off-note, bukan aroma yang desirable; tidak dapat dibedakan dari aroma tanah secara bermakna."
+    },
+    {
+      "id": "vinylphenol",
+      "label": "Vinilfenol (Off-note)",
+      "label_en": "Vinylphenol (Off-note)",
+      "category": "other",
+      "subcategory": "off_note",
+      "sensors": ["MQ135", "MQ138", "MQ7"],
+      "vocals": ["4-vinylphenol", "4-ethylphenol"],
+      "confidence": "rendah",
+      "basis": "4-vinylphenol disebut paper sebagai senyawa aroma teh hijau; senyawa fenol iniZGV terkait aromakc земли dan sedikit pahit.",
+      "claim_limit": "Off-note;ensitivitas MOS terhadap fenol sangat rendah sehinggaConfidence tetap rendah."
+    }
+  ]
+}

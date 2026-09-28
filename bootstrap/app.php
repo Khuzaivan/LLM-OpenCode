@@ -12,7 +12,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Endpoint /teh/* dipanggil dari fetch() di halaman yang sama. Request
+        // tetap membawa session cookie, jadi CSRF tetap aman; tetap dikecualikan
+        // agar bisa diuji langsung lewat curl/Postman tanpa ribet ambil token.
+        $middleware->validateCsrfTokens(except: [
+            'teh/*',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

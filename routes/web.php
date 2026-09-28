@@ -4,6 +4,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ApiDashboardController;
 use App\Http\Controllers\OpenCodeController;
 use App\Http\Controllers\OpenRouterController;
+use App\Http\Controllers\TnoseController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ChatController::class, 'index']);
@@ -31,3 +32,17 @@ Route::post('/api-dashboard/call', [ApiDashboardController::class, 'call'])
 
 Route::post('/openrouter/message', [OpenRouterController::class, 'sendMessage'])
 	->name('openrouter.message');
+
+/*
+|--------------------------------------------------------------------------
+| T-Nose XAI - aroma teh hijau
+|--------------------------------------------------------------------------
+*/
+Route::get('/teh', [TnoseController::class, 'index'])
+	->name('teh.index');
+
+Route::post('/teh/analyze', [TnoseController::class, 'analyze'])
+	->name('teh.analyze');
+
+Route::post('/teh/evaluate', [TnoseController::class, 'evaluate'])
+	->name('teh.evaluate');
