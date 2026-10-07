@@ -7,6 +7,7 @@ use App\Services\McpDatabaseBridge;
 use App\Services\OpenCodeClient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class OpenCodeController extends Controller
 {
@@ -531,6 +532,7 @@ class OpenCodeController extends Controller
             $options = $request->except(['message', 'include_db_context', 'agent', 'provider']);
 
             $messageText = $validated['message'];
+            $userPrompt = $messageText;
 
             // Switch agent if specified by the UI
             if ($request->filled('agent')) {
@@ -541,12 +543,10 @@ class OpenCodeController extends Controller
                 }
             }
 
-            // "Hubungkan Konteks Database (MCP)" toggle: when checked, connect the
-            // MySQL MCP server and inject the live students context so OpenCode can
-            // answer database questions from real records. When unchecked, disconnect
-            // the MCP server and skip injection so the model genuinely cannot reach
-            // the database. Defaults to off when the flag is absent.
-            $useDbContext = $request->boolean('include_db_context');
+            // database-assistant always receives database and vector context. The
+            // legacy flag remains supported for existing API clients.
+            $useDatabaseAssistant = $request->input('agent') === 'database-assistant';
+            $useDbContext = $useDatabaseAssistant || $request->boolean('include_db_context');
 
             try {
                 $this->client->{$useDbContext ? 'connectMcpServer' : 'disconnectMcpServer'}('mysql');
@@ -559,8 +559,14 @@ class OpenCodeController extends Controller
                     $mcpContext = $this->mcpBridge->getContext($messageText);
                     $messageText = $mcpContext . "\n\nUser Question: " . $messageText;
                 } catch (\Exception $e) {
-                    // Silently continue without MCP context if bridge fails
                     \Log::warning('MCP context injection failed: ' . $e->getMessage());
+                }
+            }
+
+            if ($useDatabaseAssistant) {
+                $ragContext = $this->getRagContext($userPrompt);
+                if ($ragContext !== '') {
+                    $messageText = "{$ragContext}\n\nUser Question: {$messageText}";
                 }
             }
 
@@ -1223,7 +1229,7 @@ class OpenCodeController extends Controller
     /**
      * Transparent pass-through for every documented OpenCode V2 operation.
      */
-    public function proxy(Request $request, ?string $path = ''): \Illuminate\Http\Response
+    public function proxy(Request $request, ?string $path = ''): \Symfony\Component\HttpFoundation\Response
     {
         try {
             $response = $this->client->proxy(
@@ -1245,6 +1251,38 @@ class OpenCodeController extends Controller
             return response()->json([
                 'message' => $e->getMessage(),
             ], 502);
+        }
+    }
+
+    private function getRagContext(string $prompt): string
+    {
+        try {
+            $url = rtrim(env('TNOSE_XAI_URL', 'http://127.0.0.1:8001'), '/');
+            $response = Http::acceptJson()
+                ->timeout((int) env('TNOSE_XAI_TIMEOUT', 120))
+                ->post("{$url}/api/rag-search", ['prompt' => $prompt]);
+
+            if (!$response->successful()) {
+                return '';
+            }
+
+            $context = $response->json('context', []);
+            if (!is_array($context)) {
+                return '';
+            }
+
+            $chunks = collect($context)
+                ->filter(fn ($item): bool => is_array($item))
+                ->map(fn (array $item): string => trim((string) ($item['chunk_content'] ?? '')))
+                ->filter()
+                ->values();
+
+            return $chunks->isEmpty()
+                ? ''
+                : "=== FastAPI RAG Knowledge Base ===\n" . $chunks->implode("\n\n") . "\n=== End FastAPI RAG Knowledge Base ===";
+        } catch (\Throwable $exception) {
+            \Log::warning('FastAPI RAG context failed: ' . $exception->getMessage());
+            return '';
         }
     }
 }

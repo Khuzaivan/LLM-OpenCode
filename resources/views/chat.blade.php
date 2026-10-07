@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>OpenCode Chat</title>
   
   <script>
@@ -394,7 +395,7 @@
             </p>
             
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
-              <button @click="includeDbContext = true; sendMessage('Apa isi data mahasiswa yang ada di tabel students? Tampilkan data yang tersedia.')"
+              <button @click="sendMessage('Apa isi data mahasiswa yang ada di tabel students? Tampilkan data yang tersedia.')"
                       class="flex flex-col text-left p-4 rounded-xl glass-card btn-hover group text-inherit active:scale-[0.99]"
                       style="border-color: var(--border); background-color: var(--surface)">
                 <div class="p-2 rounded-lg mb-4 w-fit transition-colors group-hover:bg-indigo-500/10"
@@ -506,19 +507,6 @@
             </div>
           </template>
 
-          <!-- MCP DB Context Toggle -->
-          <div class="flex items-center justify-between mb-2 px-1 text-xs select-none">
-            <label class="flex items-center gap-2 cursor-pointer font-semibold transition-colors"
-                   :class="includeDbContext ? 'text-indigo-400 font-bold' : ''" style="color: var(--sub)">
-              <input type="checkbox" x-model="includeDbContext" class="rounded accent-indigo-600 cursor-pointer w-3.5 h-3.5">
-              <i data-lucide="database" class="w-3.5 h-3.5"></i>
-              <span>Hubungkan Konteks Database (MCP)</span>
-            </label>
-            <span class="text-[10px] font-medium" style="color: var(--faint)" x-show="includeDbContext">
-              ⚡ Pencarian data MySQL otomatis aktif
-            </span>
-          </div>
-
           <!-- Input Box -->
           <div class="relative flex items-end rounded-xl border p-2 transition-all shadow-sm"
                style="border-color: var(--border); background-color: var(--surface)"
@@ -567,7 +555,6 @@
       focusComposer: false,
       theme: localStorage.getItem('opencode-theme') || 'dark',
       sidebarOpen: false,
-      includeDbContext: true,
 
       async init() {
         this.applyTheme();
@@ -616,15 +603,11 @@
         this.loadingModels = true;
         try {
           const rawModels = this.normalize(await this.api.listModels());
-          // Hanya tampilkan model yang aktif (menghindari error model deprecated seperti hy3-free)
-          const activeModels = rawModels.filter(m => typeof m === 'object' && m !== null && m.status === 'active');
-          const modelsToUse = activeModels.length > 0 ? activeModels : rawModels;
-
-          this.models = modelsToUse.map((m, i) => 
+          this.models = rawModels.map((m, i) =>
             typeof m === 'string' ? { id: m, name: m, providerID: 'opencode' } : { 
               id: String(m.id ?? m.model ?? `model_${i}`), 
               name: String(m.name ?? m.label ?? m.id ?? `Model ${i + 1}`),
-              providerID: m.providerID ?? 'opencode'
+              providerID: String(m.providerID ?? m.providerId ?? m.provider ?? 'opencode')
             }
           );
           
@@ -806,13 +789,13 @@
             }
           );
           if (this.agents.length > 0) {
-            this.currentAgentId = this.agents.find(agent => agent.id === 'build')?.id
+            this.currentAgentId = this.agents.find(agent => agent.id === 'database-assistant')?.id
               ?? this.agents[0].id;
           }
         } catch (e) {
           console.warn('Failed to load agents:', e);
-          this.agents = [{ id: 'default', name: 'Default Agent' }];
-          this.currentAgentId = 'default';
+          this.agents = [{ id: 'database-assistant', name: 'Database Assistant' }];
+          this.currentAgentId = 'database-assistant';
         } finally {
           this.loadingAgents = false;
         }
@@ -908,7 +891,6 @@
           const r = await this.api.sendMessage(id, text, {
             agent: this.currentAgentId || undefined,
             provider: this.currentProviderId || undefined,
-            include_db_context: this.includeDbContext,
           });
           const content = typeof r === 'string' ? r : r?.content;
           

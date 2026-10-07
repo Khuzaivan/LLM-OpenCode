@@ -119,6 +119,25 @@ class McpDatabaseBridge
             throw new \InvalidArgumentException('Multiple SQL statements are not allowed.');
         }
 
+        preg_match_all('/\b(?:FROM|JOIN)\s+([`a-zA-Z0-9_.]+)/i', $normalizedQuery, $matches);
+        $references = $matches[1] ?? [];
+        $tables = [];
+        foreach ($references as $reference) {
+            $parts = array_map(fn (string $part): string => strtolower(trim($part, '`')), explode('.', $reference));
+            $table = end($parts);
+            $database = count($parts) > 1 ? $parts[count($parts) - 2] : null;
+
+            if ($database !== null && $database !== 'mcp_demo_db') {
+                throw new \InvalidArgumentException("Only the 'mcp_demo_db.students' table is allowed.");
+            }
+
+            $tables[] = $table;
+        }
+
+        if ($tables === [] || array_diff($tables, ['students'])) {
+            throw new \InvalidArgumentException("Only SELECT queries against the 'students' table are allowed.");
+        }
+
         try {
             $results = DB::connection('mysql')->select($query);
             return [

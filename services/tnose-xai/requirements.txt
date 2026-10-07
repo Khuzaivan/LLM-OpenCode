@@ -1,8 +1,10 @@
 fastapi==0.141.1
 uvicorn[standard]==0.54.0
+mysql-connector-python==9.5.0
+sentence-transformers==5.2.3
+numpy==2.4.6
 python-multipart==0.0.32
 pandas==2.3.3
-numpy==2.4.6
 scikit-learn==1.9.1
 scipy==1.17.1
 dalex==1.8.0

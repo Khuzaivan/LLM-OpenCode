@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ChatController::class, 'index']);
 
+Route::post('/chat/send', [ChatController::class, 'sendMessage'])
+	->name('chat.send');
+
 Route::get('/opencode', [OpenCodeController::class, 'index'])
 	->name('opencode.index');
 
