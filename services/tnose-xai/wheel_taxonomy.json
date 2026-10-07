@@ -167,5 +167,61 @@
     { "id": "blueberry", "label": "BLUEBERRY", "category": "fruit", "subcategory": "berry", "sensors": ["MQ6", "MQ3"], "vocals": ["eucalyptol"] },
     { "id": "raspberry", "label": "RASPBERRY", "category": "fruit", "subcategory": "berry", "sensors": ["MQ6", "MQ3"], "vocals": ["raspberry ketone"] },
     { "id": "strawberry", "label": "STRAWBERRY", "category": "fruit", "subcategory": "berry", "sensors": ["MQ6", "MQ3"], "vocals": ["furaneol"] }
+  ],
+  "tea_samples": [
+    {
+      "sample_code": "TEH-GBG-001",
+      "tea_name": "Gambung Green Tea Grade A",
+      "tea_type": "Green Tea",
+      "origin": "Gambung, Ciwidey",
+      "aroma_profile": {
+        "primary_category": "PLANTS / HERBACEOUS",
+        "subcategory": "Grass",
+        "descriptors": ["FRESH-CUT GRASS", "BAMBOO"],
+        "notes": "Aroma menyegarkan khas teh hijau daun muda segar."
+      },
+      "secondary_aroma_profile": {
+        "primary_category": "FLORAL",
+        "subcategory": "Floral",
+        "descriptors": ["JASMINE"],
+        "notes": "Sentuhan tipis aroma bunga melati."
+      }
+    },
+    {
+      "sample_code": "TEH-GBG-002",
+      "tea_name": "Gambung Black Tea Roasted",
+      "tea_type": "Black Tea",
+      "origin": "Gambung, Ciwidey",
+      "aroma_profile": {
+        "primary_category": "FIRE / ANIMAL",
+        "subcategory": "Fire / Animal",
+        "descriptors": ["TOAST", "SMOKE"],
+        "notes": "Karakter aroma kuat hasil proses pengeringan/sangrai tinggi."
+      },
+      "secondary_aroma_profile": {
+        "primary_category": "SWEET / NUTTY",
+        "subcategory": "Sweet",
+        "descriptors": ["CARAMEL", "MALT"],
+        "notes": "Nuansa aroma manis legit karamel."
+      }
+    },
+    {
+      "sample_code": "TEH-ST-003",
+      "tea_name": "White Tea Silver Needle",
+      "tea_type": "White Tea",
+      "origin": "Ciwidey",
+      "aroma_profile": {
+        "primary_category": "FLORAL",
+        "subcategory": "Floral",
+        "descriptors": ["ROSE", "HONEYSUCKLE"],
+        "notes": "Aroma bunga manis yang lembut."
+      },
+      "secondary_aroma_profile": {
+        "primary_category": "FRUIT",
+        "subcategory": "Tropical",
+        "descriptors": ["MELON"],
+        "notes": "Aroma buah tropis segar saat diseduh."
+      }
+    }
   ]
 }
