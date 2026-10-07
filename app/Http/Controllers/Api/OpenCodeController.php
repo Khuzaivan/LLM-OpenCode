@@ -579,7 +579,10 @@ class OpenCodeController extends Controller
             $response = $this->client->sendMessage($sessionId, $messageText, $options);
 
             if ($response->successful()) {
-                $promptId = $response->json('data.id');
+                $promptId = $response->json('data.id')
+                    ?? $response->json('id')
+                    ?? $response->json('info.id')
+                    ?? $response->json('data.info.id');
                 // Older OpenCode releases return a user-message ID here;
                 // newer ones may omit it. The client also matches by the
                 // pre-submit timestamp, so both response formats work.

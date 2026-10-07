@@ -280,13 +280,20 @@ class OpenCodeClient
                 continue;
             }
 
-            $messages = $response->json('data', []);
+            $payload = $response->json();
+            $messages = is_array($payload) ? self::normalizeMessages($payload) : [];
+            if ($messages === []) {
+                usleep(250000);
+                continue;
+            }
 
             // Strategy 1: Find by promptId in context message IDs
-            $promptIndex = $promptId ? array_search($promptId, array_column($messages, 'id'), true) : false;
+            $promptIndex = $promptId
+                ? array_search($promptId, array_map(fn (array $message): ?string => self::messageId($message), $messages), true)
+                : false;
             if ($promptIndex !== false) {
                 foreach (array_slice($messages, $promptIndex + 1) as $message) {
-                    if (($message['type'] ?? null) === 'assistant' && isset($message['time']['completed'])) {
+                    if (self::isCompletedAssistant($message)) {
                         return $message;
                     }
                 }
@@ -295,13 +302,10 @@ class OpenCodeClient
             // Strategy 2: Find the last completed assistant message created after
             // our prompt submission timestamp (works even if promptId doesn't match)
             foreach (array_reverse($messages) as $message) {
-                if (($message['type'] ?? null) !== 'assistant') {
+                if (!self::isCompletedAssistant($message)) {
                     continue;
                 }
-                if (!isset($message['time']['completed'])) {
-                    continue;
-                }
-                $createdAt = $message['time']['created'] ?? 0;
+                $createdAt = self::messageTime($message, 'created');
                 if ($createdAt >= $startTimeMs) {
                     return $message;
                 }
@@ -320,16 +324,95 @@ class OpenCodeClient
      */
     public static function getAssistantText(array $message): string
     {
-        // OpenCode has used both `content` and `parts` for message chunks
-        // across server versions. Accept both so upgrading OpenCode does not
-        // make valid assistant messages appear empty in the web UI.
-        $parts = $message['content'] ?? $message['parts'] ?? [];
+        foreach (['content', 'text'] as $key) {
+            if (is_string($message[$key] ?? null) && trim($message[$key]) !== '') {
+                return trim($message[$key]);
+            }
+        }
 
-        return collect($parts)
-            ->filter(fn ($part) => is_array($part) && ($part['type'] ?? null) === 'text')
-            ->pluck('text')
-            ->filter()
-            ->implode("\n");
+        foreach (['parts', 'content'] as $key) {
+            if (is_array($message[$key] ?? null)) {
+                $text = collect($message[$key])
+                    ->map(function ($part): string {
+                        if (is_string($part)) {
+                            return trim($part);
+                        }
+
+                        if (!is_array($part)) {
+                            return '';
+                        }
+
+                        if (($part['type'] ?? 'text') !== 'text') {
+                            return '';
+                        }
+
+                        return trim((string) ($part['text'] ?? $part['content'] ?? ''));
+                    })
+                    ->filter()
+                    ->implode("\n");
+
+                if ($text !== '') {
+                    return $text;
+                }
+            }
+        }
+
+        foreach (['data', 'message'] as $key) {
+            if (is_array($message[$key] ?? null)) {
+                $text = self::getAssistantText($message[$key]);
+                if ($text !== '') {
+                    return $text;
+                }
+            }
+        }
+
+        return '';
+    }
+
+    private static function normalizeMessages(array $payload): array
+    {
+        foreach (['messages', 'data'] as $key) {
+            if (is_array($payload[$key] ?? null)) {
+                $nested = $payload[$key];
+                if (array_is_list($nested)) {
+                    return $nested;
+                }
+
+                $normalized = self::normalizeMessages($nested);
+                if ($normalized !== []) {
+                    return $normalized;
+                }
+            }
+        }
+
+        if (isset($payload['type']) || isset($payload['role']) || isset($payload['info'])) {
+            return [$payload];
+        }
+
+        return array_is_list($payload) ? $payload : [];
+    }
+
+    private static function messageId(array $message): ?string
+    {
+        $id = $message['id'] ?? $message['info']['id'] ?? null;
+        return $id === null ? null : (string) $id;
+    }
+
+    private static function messageRole(array $message): ?string
+    {
+        return $message['type'] ?? $message['role'] ?? $message['info']['role'] ?? null;
+    }
+
+    private static function messageTime(array $message, string $key): int
+    {
+        $time = $message['time'] ?? $message['info']['time'] ?? [];
+        return (int) ($time[$key] ?? 0);
+    }
+
+    private static function isCompletedAssistant(array $message): bool
+    {
+        $time = $message['time'] ?? $message['info']['time'] ?? [];
+        return self::messageRole($message) === 'assistant' && isset($time['completed']);
     }
 
     /**
