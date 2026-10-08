@@ -117,11 +117,65 @@
     }
 
     /* Markdown styling */
+    .markdown-body {
+      overflow-wrap: anywhere;
+    }
     .markdown-body p {
       margin-bottom: 0.75rem;
     }
     .markdown-body p:last-child {
       margin-bottom: 0;
+    }
+    .markdown-body h1,
+    .markdown-body h2,
+    .markdown-body h3 {
+      color: var(--text);
+      font-weight: 800;
+      line-height: 1.3;
+      margin: 1.25rem 0 0.5rem;
+    }
+    .markdown-body h1:first-child,
+    .markdown-body h2:first-child,
+    .markdown-body h3:first-child {
+      margin-top: 0;
+    }
+    .markdown-body h1 { font-size: 1.2rem; }
+    .markdown-body h2 { font-size: 1.05rem; }
+    .markdown-body h3 {
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+    }
+    .markdown-body h3.answer-section-title,
+    .markdown-body h3.conclusion-section-title {
+      padding: 0.55rem 0.75rem;
+      border-left: 3px solid rgb(var(--accent));
+      background: rgba(var(--accent), 0.08);
+      border-radius: 0.35rem;
+    }
+    .markdown-body h3.xai-section-title {
+      padding: 0.65rem 0.8rem;
+      border: 1px solid rgba(var(--accent), 0.28);
+      border-radius: 0.45rem 0.45rem 0 0;
+      background: linear-gradient(90deg, rgba(var(--accent), 0.16), transparent);
+      color: rgb(var(--accent));
+      margin-bottom: 0.75rem;
+    }
+    .markdown-body h3.xai-section-title::before {
+      content: 'Analisis';
+      display: block;
+      margin-bottom: 0.2rem;
+      color: var(--faint);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .markdown-body strong {
+      color: var(--text);
+      font-weight: 800;
+    }
+    .markdown-body em {
+      color: var(--sub);
     }
     .markdown-body pre {
       margin: 0.75rem 0;
@@ -148,6 +202,10 @@
       margin-bottom: 0.75rem;
       padding-left: 1.5rem;
     }
+    .markdown-body li {
+      margin: 0.3rem 0;
+      padding-left: 0.2rem;
+    }
     .markdown-body ul {
       list-style-type: disc;
     }
@@ -160,6 +218,35 @@
       color: var(--sub);
       font-style: italic;
       margin: 0.75rem 0;
+    }
+    .markdown-body hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 1rem 0;
+    }
+    .markdown-body table {
+      display: block;
+      width: 100%;
+      margin: 1rem 0;
+      overflow-x: auto;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .markdown-body th,
+    .markdown-body td {
+      min-width: 8rem;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .markdown-body th {
+      background: var(--muted);
+      color: var(--text);
+      font-weight: 800;
+    }
+    .markdown-body td {
+      color: var(--sub);
     }
     
     /* Typing Indicator Animation */
@@ -566,7 +653,7 @@
           this.loadProviders(),
         ]);
         await this.loadSessions();
-        
+            this.currentAgentId = this.agents.find(agent => agent.id === 'build')?.id
         this.$watch('sessions', () => this.afterRender());
         this.$watch('currentSessionId', () => this.afterRender());
       },
@@ -794,8 +881,8 @@
           }
         } catch (e) {
           console.warn('Failed to load agents:', e);
-          this.agents = [{ id: 'database-assistant', name: 'Database Assistant' }];
-          this.currentAgentId = 'database-assistant';
+          this.agents = [{ id: 'build', name: 'Build Agent' }];
+          this.currentAgentId = 'build';
         } finally {
           this.loadingAgents = false;
         }
@@ -932,7 +1019,16 @@
 
       renderMarkdown(c) {
         try {
-          return marked.parse(c || '');
+          const html = marked.parse(c || '');
+          return html.replace(/<h([1-3])>([\s\S]*?)<\/h\1>/gi, (full, level, inner) => {
+            const title = inner.replace(/<[^>]+>/g, '').toLowerCase();
+            const className = title.includes('xai')
+              ? 'xai-section-title'
+              : title.includes('kesimpulan')
+                ? 'conclusion-section-title'
+                : 'answer-section-title';
+            return `<h${level} class="${className}">${inner}</h${level}>`;
+          });
         } catch (e) {
           return c || '';
         }

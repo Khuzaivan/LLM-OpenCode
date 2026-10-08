@@ -47,4 +47,22 @@ class OpenCodeClientTest extends TestCase
             ])
         );
     }
+
+    public function test_it_removes_internal_prompt_from_user_history(): void
+    {
+        $content = "Gaya jawaban global: instruksi internal.\n\n=== MCP Context ===\nStudent Records...\n\nUser Question: Pertanyaan asli pengguna";
+
+        self::assertSame(
+            'Pertanyaan asli pengguna',
+            OpenCodeClient::sanitizeUserText($content)
+        );
+    }
+
+    public function test_it_keeps_plain_user_history_text(): void
+    {
+        self::assertSame(
+            'Pertanyaan biasa',
+            OpenCodeClient::sanitizeUserText('Pertanyaan biasa')
+        );
+    }
 }

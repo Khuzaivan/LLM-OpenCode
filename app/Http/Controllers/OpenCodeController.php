@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\OpenCodeClient;
 use App\Services\OpenCodeService;
 use Illuminate\Http\Request;
 
@@ -73,9 +74,33 @@ class OpenCodeController extends Controller
 
     public function messages(string $sessionId)
     {
-        return response()->json(
-            $this->opencode->messages($sessionId)
-        );
+        $payload = $this->opencode->messages($sessionId);
+        $rawMessages = is_array($payload['messages'] ?? null)
+            ? $payload['messages']
+            : (array) $payload;
+
+        $messages = collect($rawMessages)
+            ->filter(fn ($message): bool => is_array($message))
+            ->map(function (array $message): array {
+                $role = OpenCodeClient::getMessageRole($message) ?? 'user';
+                $content = OpenCodeClient::getMessageText($message);
+                $content = $role === 'user'
+                    ? OpenCodeClient::sanitizeUserText($content)
+                    : $content;
+
+                return [
+                    'type' => $role,
+                    'text' => $content,
+                    'time' => [
+                        'created' => OpenCodeClient::getMessageCreatedAt($message),
+                    ],
+                ];
+            })
+            ->filter(fn (array $message): bool => $message['text'] !== '')
+            ->values()
+            ->all();
+
+        return response()->json($messages);
     }
 
     public function deleteSession(string $sessionId)

@@ -66,10 +66,10 @@ class OpenCodeController extends Controller
                 'status' => 'error',
                 'message' => OpenCodeClient::getErrorMessage($response),
             ], $response->status());
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => $e->getMessage(),
+                'message' => 'OpenCode gagal memproses pesan. Silakan coba lagi.',
             ], 500);
         }
     }
@@ -275,19 +275,15 @@ class OpenCodeController extends Controller
             if ($contextResponse->successful()) {
                 $rawMessages = $contextResponse->json('data', []);
                 foreach ($rawMessages as $msg) {
-                    $role = $msg['type'] ?? 'user';
-                    $timestamp = isset($msg['time']['created'])
-                        ? \Carbon\Carbon::createFromTimestampMs($msg['time']['created'])->toIso8601String()
+                    $role = $msg['type'] ?? $msg['role'] ?? $msg['info']['role'] ?? 'user';
+                    $time = $msg['time'] ?? $msg['info']['time'] ?? [];
+                    $timestamp = isset($time['created'])
+                        ? \Carbon\Carbon::createFromTimestampMs($time['created'])->toIso8601String()
                         : now()->toIso8601String();
 
                     if ($role === 'user') {
-                        $content = $msg['text'] ?? '';
-                        if (str_contains($content, 'User Question:')) {
-                            $parts = explode('User Question:', $content, 2);
-                            $content = trim(end($parts));
-                        }
+                        $content = OpenCodeClient::sanitizeUserText(OpenCodeClient::getMessageText($msg));
                     } else {
-                        // Extract assistant text using OpenCodeClient helper
                         $content = OpenCodeClient::getAssistantText($msg);
                     }
 
@@ -533,11 +529,12 @@ class OpenCodeController extends Controller
 
             $messageText = $validated['message'];
             $userPrompt = $messageText;
+            $agent = trim((string) $request->input('agent', env('OPENCODE_DEFAULT_AGENT', 'build')));
 
             // Switch agent if specified by the UI
-            if ($request->filled('agent')) {
+            if ($agent !== '') {
                 try {
-                    $this->client->switchSessionAgent($sessionId, $request->input('agent'));
+                    $this->client->switchSessionAgent($sessionId, $agent);
                 } catch (\Exception $e) {
                     \Log::warning('Failed to switch agent: ' . $e->getMessage());
                 }
@@ -545,7 +542,7 @@ class OpenCodeController extends Controller
 
             // database-assistant always receives database and vector context. The
             // legacy flag remains supported for existing API clients.
-            $useDatabaseAssistant = $request->input('agent') === 'database-assistant';
+            $useDatabaseAssistant = $agent === 'database-assistant';
             $useDbContext = $useDatabaseAssistant || $request->boolean('include_db_context');
 
             try {
@@ -569,6 +566,12 @@ class OpenCodeController extends Controller
                     $messageText = "{$ragContext}\n\nUser Question: {$messageText}";
                 }
             }
+
+            $styleInstruction = "Gaya jawaban global: gunakan bahasa Indonesia yang formal, natural, dan tidak kaku. Tetap akurat, jangan mengarang fakta, dan sesuaikan tingkat detail dengan pertanyaan pengguna.";
+            if ($useDatabaseAssistant) {
+                $styleInstruction .= "\n\nUntuk analisis Teh dan Sensor E-Nose, gunakan format Markdown terpisah:\n### Jawaban Utama\nBerikan jawaban singkat yang langsung menjawab pertanyaan.\n### Data Pendukung\nJelaskan fakta dari Knowledge Base dan sensor yang relevan.\n### Penjelasan XAI\nJelaskan alasan analisis dengan bahasa awam tanpa menyebut nama metode teknis seperti LIME, SHAP, atau DALEX.\n### Kesimpulan\nRangkum hasil dan tingkat kepastiannya secara wajar.\nGunakan istilah 'indikasi' untuk hasil sensor dan jangan membuat nilai sensor, senyawa, atau kesimpulan yang tidak ada di konteks.";
+            }
+            $messageText = "{$styleInstruction}\n\n{$messageText}";
 
             // Record this before sending. Some OpenCode releases only return
             // after generation is complete, so recording it afterwards makes

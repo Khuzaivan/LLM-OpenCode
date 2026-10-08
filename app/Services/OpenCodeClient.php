@@ -324,6 +324,11 @@ class OpenCodeClient
      */
     public static function getAssistantText(array $message): string
     {
+        return self::getMessageText($message);
+    }
+
+    public static function getMessageText(array $message): string
+    {
         foreach (['content', 'text'] as $key) {
             if (is_string($message[$key] ?? null) && trim($message[$key]) !== '') {
                 return trim($message[$key]);
@@ -359,7 +364,7 @@ class OpenCodeClient
 
         foreach (['data', 'message'] as $key) {
             if (is_array($message[$key] ?? null)) {
-                $text = self::getAssistantText($message[$key]);
+                $text = self::getMessageText($message[$key]);
                 if ($text !== '') {
                     return $text;
                 }
@@ -367,6 +372,32 @@ class OpenCodeClient
         }
 
         return '';
+    }
+
+    public static function sanitizeUserText(string $content): string
+    {
+        $content = trim($content);
+        if (str_starts_with($content, 'Gaya jawaban global:')) {
+            $content = preg_replace('/^Gaya jawaban global:.*?\R\R/s', '', $content, 1) ?? $content;
+            $content = trim($content);
+        }
+
+        if (str_contains($content, 'User Question:')) {
+            $content = trim((string) strrchr($content, 'User Question:'));
+            $content = trim(substr($content, strlen('User Question:')));
+        }
+
+        return $content;
+    }
+
+    public static function getMessageRole(array $message): ?string
+    {
+        return self::messageRole($message);
+    }
+
+    public static function getMessageCreatedAt(array $message): int
+    {
+        return self::messageTime($message, 'created');
     }
 
     private static function normalizeMessages(array $payload): array

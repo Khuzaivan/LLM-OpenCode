@@ -468,8 +468,11 @@
             `;
 
             try {
-                const response = await fetch(`/session/${id}/messages`);
-                const messages = await response.json();
+                const response = await fetch(`/session/${id}/messages`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const messages = await parseJsonResponse(response);
+                if (!response.ok) throw new Error(messages?.message || `HTTP ${response.status}`);
 
                 if (!messages || messages.length === 0) {
                     // Show welcome hero inside chat
@@ -669,15 +672,12 @@
                         })
                     });
 
-                    const data = await response.json();
+                    const data = await parseJsonResponse(response);
                     const typingEl = document.getElementById(typingId);
                     if (typingEl) typingEl.remove();
 
-                    let answer = "Maaf, tidak ada respons yang diterima dari agen.";
-                    if (data.parts) {
-                        const textPart = data.parts.find(p => p.type === "text");
-                        if (textPart) answer = textPart.text;
-                    }
+                    if (!response.ok) throw new Error(data?.message || `HTTP ${response.status}`);
+                    const answer = extractMessageText(data) || "Maaf, tidak ada respons yang diterima dari agen.";
 
                     appendMessageBubble(answer, 'assistant', 'opencode');
                 }
@@ -694,18 +694,47 @@
         /* =========================
            RENDER MESSAGES
         ========================= */
+        async function parseJsonResponse(response) {
+            const contentType = response.headers.get('content-type') || '';
+            const body = contentType.includes('application/json')
+                ? await response.json()
+                : await response.text();
+
+            if (typeof body === 'string') {
+                throw new Error(`Server mengembalikan respons non-JSON (HTTP ${response.status}).`);
+            }
+
+            return body;
+        }
+
+        function extractMessageText(message) {
+            if (!message) return '';
+            if (typeof message === 'string') return message.trim();
+            if (typeof message.content === 'string') return message.content.trim();
+            if (typeof message.text === 'string') return message.text.trim();
+
+            for (const key of ['parts', 'content']) {
+                if (Array.isArray(message[key])) {
+                    const text = message[key].map(part => {
+                        if (typeof part === 'string') return part;
+                        return part?.type === 'text' ? (part.text || part.content || '') : '';
+                    }).filter(Boolean).join('\n').trim();
+                    if (text) return text;
+                }
+            }
+
+            return extractMessageText(message.data || message.message);
+        }
+
         function renderMessages(messages) {
             const chat = document.getElementById("chat");
             chat.innerHTML = "";
 
             messages.forEach(item => {
-                if (!item.parts) return;
-
-                item.parts.forEach(part => {
-                    if (part.type !== "text") return;
-                    const role = item.info?.role === "user" ? "user" : "assistant";
-                    appendMessageBubble(part.text, role);
-                });
+                const text = extractMessageText(item);
+                if (!text) return;
+                const role = (item.type || item.role || item.info?.role) === "user" ? "user" : "assistant";
+                appendMessageBubble(text, role);
             });
 
             chat.scrollTop = chat.scrollHeight;

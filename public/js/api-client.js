@@ -27,13 +27,23 @@ class OpenCodeApiClient {
 
     try {
       const response = await fetch(url, options);
-      const json = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const body = contentType.includes('application/json')
+        ? await response.json()
+        : await response.text();
 
       if (!response.ok) {
-        throw new Error(json.message || `HTTP ${response.status}`);
+        const message = typeof body === 'string'
+          ? body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240)
+          : body?.message;
+        throw new Error(message || `HTTP ${response.status}`);
       }
 
-      return json;
+      if (typeof body === 'string') {
+        throw new Error(`Server mengembalikan respons non-JSON (HTTP ${response.status}).`);
+      }
+
+      return body;
     } catch (error) {
       console.error(`API Error: ${method} ${endpoint}`, error);
       throw error;
