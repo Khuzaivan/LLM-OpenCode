@@ -10,22 +10,24 @@ class OpenCodeClient
     private string $baseUrl;
     private string $apiKey;
     private int $timeout;
+    private int $promptTimeout;
 
     public function __construct()
     {
         $this->baseUrl = rtrim(config('services.opencode.url', 'http://127.0.0.1:4096'), '/');
         $this->apiKey = config('services.opencode.key', '');
         $this->timeout = (int) config('services.opencode.timeout', 180);
+        $this->promptTimeout = max(10, (int) config('services.opencode.prompt_timeout', 120));
     }
 
     /**
      * Make a request to OpenCode API
      */
-    private function request(string $method, string $endpoint, array $data = []): Response
+    private function request(string $method, string $endpoint, array $data = [], ?int $timeout = null): Response
     {
         $url = "{$this->baseUrl}/api{$endpoint}";
 
-        $client = Http::timeout($this->timeout)
+        $client = Http::timeout($timeout ?? $this->timeout)
             ->withHeaders([
                 'Accept' => 'application/json',
                 'Content-Type' => 'application/json',
@@ -72,11 +74,11 @@ class OpenCodeClient
      * Make a request to a root-level (v1) OpenCode endpoint that is NOT
      * prefixed with /api (e.g. MCP control endpoints).
      */
-    private function mcpRequest(string $method, string $path, array $data = []): Response
+    private function mcpRequest(string $method, string $path, array $data = [], ?int $timeout = null): Response
     {
         $url = "{$this->baseUrl}{$path}";
 
-        $client = Http::timeout($this->timeout)
+        $client = Http::timeout($timeout ?? $this->timeout)
             ->withHeaders([
                 'Accept' => 'application/json',
                 'Content-Type' => 'application/json',
@@ -242,17 +244,38 @@ class OpenCodeClient
      */
     public function sendMessage(string $sessionId, string $message, array $options = []): Response
     {
-        // The OpenCode v2 prompt endpoint expects PromptInput, not a raw string.
-        $payload = array_merge(['prompt' => ['text' => $message]], $options);
-        return $this->request('POST', "/session/{$sessionId}/prompt", $payload);
+        $payload = [
+            'parts' => [
+                ['type' => 'text', 'text' => $message],
+            ],
+        ];
+
+        $model = $options['model'] ?? null;
+        if (is_string($model) && $model !== '') {
+            $model = ['providerID' => 'opencode', 'modelID' => $model];
+        } elseif (is_array($model)) {
+            $model = [
+                'providerID' => $model['providerID'] ?? $model['providerId'] ?? 'opencode',
+                'modelID' => $model['modelID'] ?? $model['modelId'] ?? $model['id'] ?? null,
+            ];
+            if ($model['modelID'] === null) {
+                $model = null;
+            }
+        }
+
+        if ($model !== null) {
+            $payload['model'] = $model;
+        }
+
+        return $this->mcpRequest('POST', "/session/{$sessionId}/message", $payload, $this->promptTimeout);
     }
 
     /**
      * Get the messages currently available in a session.
      */
-    public function getSessionContext(string $sessionId): Response
+    public function getSessionContext(string $sessionId, ?int $timeout = null): Response
     {
-        return $this->request('GET', "/session/{$sessionId}/context");
+        return $this->mcpRequest('GET', "/session/{$sessionId}/message", [], $timeout);
     }
 
     /**
@@ -265,7 +288,11 @@ class OpenCodeClient
      */
     public function waitForAssistantMessage(string $sessionId, ?string $promptId = null, ?int $submittedAtMs = null): ?array
     {
-        $deadline = microtime(true) + $this->timeout;
+        // Keep polling below common PHP/FastCGI execution limits. A single
+        // context request must also be short enough to leave room for retries.
+        $pollTimeout = min(10, max(3, (int) floor($this->timeout / 3)));
+        $waitTimeout = max(10, min($this->timeout, 45));
+        $deadline = microtime(true) + $waitTimeout;
         // `POST /prompt` can itself wait until the model has completed.  The
         // timestamp therefore must be captured *before* that request starts;
         // otherwise a completed response is incorrectly treated as an old
@@ -273,9 +300,13 @@ class OpenCodeClient
         $startTimeMs = $submittedAtMs ?? (int) (microtime(true) * 1000);
 
         do {
-            $response = $this->getSessionContext($sessionId);
+            $response = $this->getSessionContext($sessionId, $pollTimeout);
 
             if (!$response->successful()) {
+                if (in_array($response->status(), [401, 403], true)) {
+                    throw new \RuntimeException(self::getErrorMessage($response));
+                }
+
                 usleep(1000000); // 1s backoff on failure
                 continue;
             }
@@ -400,7 +431,7 @@ class OpenCodeClient
         return self::messageTime($message, 'created');
     }
 
-    private static function normalizeMessages(array $payload): array
+    public static function normalizeMessages(array $payload): array
     {
         foreach (['messages', 'data'] as $key) {
             if (is_array($payload[$key] ?? null)) {

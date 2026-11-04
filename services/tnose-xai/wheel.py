@@ -23,7 +23,7 @@ Prinsip yang dipegang:
    output membawa ``claim_limit`` dari taksonomi.
 
 4. **Label mutunya satu sumber kebenaran.** Semua term wheel yang boleh muncul
-   pada prompt Gemini diambil dari :func:`prompt_lexicon`, bukan disalin ulang
+   pada prompt diambil dari :func:`prompt_lexicon`, bukan disalin ulang
    di sisi PHP. Ini menutup celah sinkronisasi yang sebelumnya ada antara
    ``knowledge.py`` dan ``AromaNarrativeService::AROMA_SENSOR_MAP``.
 """
@@ -318,7 +318,7 @@ def score(
 
 
 def prompt_lexicon() -> list[dict[str, Any]]:
-    """Daftar term yang boleh disebut Gemini, lengkap dengan sensor sahnya.
+    """Daftar term yang boleh disebut, lengkap dengan sensor sahnya.
 
     Ini satu-satunya daftar term yang boleh muncul di prompt, baik di Python
     maupun di PHP, sehingga tidak ada lagi risko sinkronisasi.

@@ -39,6 +39,7 @@ return [
         'url' => env('OPENCODE_API_URL', 'http://localhost:9999'),
         'key' => env('OPENCODE_API_KEY', ''),
         'timeout' => (int) env('OPENCODE_TIMEOUT', 180),
+        'prompt_timeout' => (int) env('OPENCODE_PROMPT_TIMEOUT', 120),
     ],
 
     'openrouter' => [

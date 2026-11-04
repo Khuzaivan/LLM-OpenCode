@@ -65,4 +65,21 @@ class OpenCodeClientTest extends TestCase
             OpenCodeClient::sanitizeUserText('Pertanyaan biasa')
         );
     }
+
+    public function test_it_normalizes_top_level_message_arrays(): void
+    {
+        $messages = [['role' => 'user', 'content' => 'Pertanyaan']];
+
+        self::assertSame($messages, OpenCodeClient::normalizeMessages($messages));
+    }
+
+    public function test_it_normalizes_wrapped_message_arrays(): void
+    {
+        $messages = [['role' => 'assistant', 'content' => 'Jawaban']];
+
+        self::assertSame(
+            $messages,
+            OpenCodeClient::normalizeMessages(['data' => ['messages' => $messages]])
+        );
+    }
 }

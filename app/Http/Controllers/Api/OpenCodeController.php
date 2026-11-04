@@ -268,12 +268,17 @@ class OpenCodeController extends Controller
 
             $sessionData = $sessionResponse->json();
 
-            // Fetch session context (messages)
-            $contextResponse = $this->client->getSessionContext($sessionId);
             $messages = [];
+            $warning = null;
 
-            if ($contextResponse->successful()) {
-                $rawMessages = $contextResponse->json('data', []);
+            try {
+                // Fetch session context (messages)
+                $contextResponse = $this->client->getSessionContext($sessionId, 8);
+
+                if (!$contextResponse->successful()) {
+                    $warning = OpenCodeClient::getErrorMessage($contextResponse);
+                } else {
+                    $rawMessages = OpenCodeClient::normalizeMessages($contextResponse->json());
                 foreach ($rawMessages as $msg) {
                     $role = $msg['type'] ?? $msg['role'] ?? $msg['info']['role'] ?? 'user';
                     $time = $msg['time'] ?? $msg['info']['time'] ?? [];
@@ -293,9 +298,15 @@ class OpenCodeController extends Controller
                         'timestamp' => $timestamp,
                     ];
                 }
+                }
+            } catch (\Throwable $e) {
+                $warning = 'Riwayat pesan tidak dapat dimuat dari server OpenCode.';
             }
 
             $sessionData['messages'] = $messages;
+            if ($warning !== null) {
+                $sessionData['warning'] = $warning;
+            }
 
             return response()->json([
                 'status' => 'ok',
@@ -582,14 +593,22 @@ class OpenCodeController extends Controller
             $response = $this->client->sendMessage($sessionId, $messageText, $options);
 
             if ($response->successful()) {
-                $promptId = $response->json('data.id')
-                    ?? $response->json('id')
-                    ?? $response->json('info.id')
-                    ?? $response->json('data.info.id');
-                // Older OpenCode releases return a user-message ID here;
-                // newer ones may omit it. The client also matches by the
-                // pre-submit timestamp, so both response formats work.
-                $assistantMessage = $this->client->waitForAssistantMessage($sessionId, $promptId, $submittedAtMs);
+                $assistantMessage = $response->json();
+                if (is_array($assistantMessage['data'] ?? null)) {
+                    $assistantMessage = $assistantMessage['data'];
+                }
+
+                if (OpenCodeClient::getAssistantText($assistantMessage) === '') {
+                    $promptId = $assistantMessage['info']['id'] ?? null;
+                    try {
+                        $assistantMessage = $this->client->waitForAssistantMessage($sessionId, $promptId, $submittedAtMs);
+                    } catch (\RuntimeException $e) {
+                        return response()->json([
+                            'status' => 'error',
+                            'message' => $e->getMessage(),
+                        ], 502);
+                    }
+                }
 
                 if (!$assistantMessage) {
                     return response()->json([

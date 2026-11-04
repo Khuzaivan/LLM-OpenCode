@@ -683,7 +683,13 @@
 
       normalize(raw) {
         if (Array.isArray(raw)) return raw;
-        return [raw?.models, raw?.data, raw?.items, raw?.result, raw?.model, raw?.list].find(Array.isArray) || [];
+        for (const key of ['models', 'sessions', 'data', 'items', 'result', 'model', 'list']) {
+          if (raw?.[key] !== undefined) {
+            const nested = this.normalize(raw[key]);
+            if (nested.length) return nested;
+          }
+        }
+        return [];
       },
 
       async loadModels() {
@@ -712,7 +718,7 @@
       async loadSessions() {
         try {
           const r = await this.api.listSessions();
-          const list = Array.isArray(r) ? r : (Array.isArray(r?.data) ? r.data : []);
+          const list = this.normalize(r);
           
           this.sessions = list.map(s => {
             let modelId = this.currentModelId;
@@ -733,6 +739,7 @@
         } catch (e) {
           console.error('Failed to load sessions:', e);
           this.sessions = [];
+          this.errorMessage = e.message || 'Gagal memuat daftar percakapan dari server.';
         }
       },
 
@@ -756,10 +763,11 @@
           const activeModelObj = this.models.find(m => m.id === this.currentModelId);
           const modelPayload = activeModelObj ? { id: activeModelObj.id, providerID: activeModelObj.providerID } : { id: this.currentModelId, providerID: 'opencode' };
           const r = await this.api.createSession({ model: modelPayload });
-          if (!r?.data?.id) throw Error('Server tidak mengembalikan ID sesi.');
+          const sessionId = r?.id || r?.data?.id || r?.data?.data?.id;
+          if (!sessionId) throw Error('Server tidak mengembalikan ID sesi.');
           
           const s = { 
-            id: r.data.id, 
+            id: sessionId,
             model: this.currentModelId, 
             title: 'Percakapan baru', 
             messages: [] 
@@ -834,8 +842,9 @@
           this.isLoading = true;
           try {
             const response = await this.api.getSession(id);
-            if (response && response.messages) {
-              s.messages = response.messages;
+            const messages = response?.messages ?? response?.data?.messages;
+            if (messages) {
+              s.messages = messages;
             }
           } catch (e) {
             console.error('Failed to load session details:', e);
@@ -978,6 +987,10 @@
           const r = await this.api.sendMessage(id, text, {
             agent: this.currentAgentId || undefined,
             provider: this.currentProviderId || undefined,
+            model: this.currentModelId ? {
+              providerID: this.currentProviderId || 'opencode',
+              modelID: this.currentModelId,
+            } : undefined,
           });
           const content = typeof r === 'string' ? r : r?.content;
           
