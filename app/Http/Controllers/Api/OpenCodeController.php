@@ -541,6 +541,7 @@ class OpenCodeController extends Controller
             $messageText = $validated['message'];
             $userPrompt = $messageText;
             $agent = trim((string) $request->input('agent', env('OPENCODE_DEFAULT_AGENT', 'build')));
+            $useTnoseAgent = $agent === 't-nose';
 
             // Switch agent if specified by the UI
             if ($agent !== '') {
@@ -551,8 +552,8 @@ class OpenCodeController extends Controller
                 }
             }
 
-            // database-assistant always receives database and vector context. The
-            // legacy flag remains supported for existing API clients.
+            // database-assistant stays focused on students. The legacy flag
+            // remains supported for existing API clients.
             $useDatabaseAssistant = $agent === 'database-assistant';
             $useDbContext = $useDatabaseAssistant || $request->boolean('include_db_context');
 
@@ -571,7 +572,7 @@ class OpenCodeController extends Controller
                 }
             }
 
-            if ($useDatabaseAssistant) {
+            if ($useTnoseAgent) {
                 $ragContext = $this->getRagContext($userPrompt);
                 if ($ragContext !== '') {
                     $messageText = "{$ragContext}\n\nUser Question: {$messageText}";
@@ -580,7 +581,10 @@ class OpenCodeController extends Controller
 
             $styleInstruction = "Gaya jawaban global: gunakan bahasa Indonesia yang formal, natural, dan tidak kaku. Tetap akurat, jangan mengarang fakta, dan sesuaikan tingkat detail dengan pertanyaan pengguna.";
             if ($useDatabaseAssistant) {
-                $styleInstruction .= "\n\nUntuk analisis Teh dan Sensor E-Nose, gunakan format Markdown terpisah:\n### Jawaban Utama\nBerikan jawaban singkat yang langsung menjawab pertanyaan.\n### Data Pendukung\nJelaskan fakta dari Knowledge Base dan sensor yang relevan.\n### Penjelasan XAI\nJelaskan alasan analisis dengan bahasa awam tanpa menyebut nama metode teknis seperti LIME, SHAP, atau DALEX.\n### Kesimpulan\nRangkum hasil dan tingkat kepastiannya secara wajar.\nGunakan istilah 'indikasi' untuk hasil sensor dan jangan membuat nilai sensor, senyawa, atau kesimpulan yang tidak ada di konteks.";
+                $styleInstruction .= "\n\nUntuk data students, berikan jawaban langsung dengan tabel atau daftar yang rapi bila diperlukan. Jangan membahas RAG Teh, Sensor E-Nose, atau analisis XAI dari agent ini.";
+            }
+            if ($useTnoseAgent) {
+                $styleInstruction .= "\n\nUntuk pertanyaan T-NOSE, gabungkan informasi resmi T-NOSE dari WebFetch dengan FastAPI RAG Knowledge Base yang diberikan. Gunakan hanya fakta dari kedua sumber tersebut, jangan mengarang nilai atau kesimpulan, dan jelaskan bila salah satu sumber tidak tersedia.";
             }
             $messageText = "{$styleInstruction}\n\n{$messageText}";
 
@@ -1298,7 +1302,18 @@ class OpenCodeController extends Controller
 
             $chunks = collect($context)
                 ->filter(fn ($item): bool => is_array($item))
-                ->map(fn (array $item): string => trim((string) ($item['chunk_content'] ?? '')))
+                ->map(function (array $item): string {
+                    $content = trim((string) ($item['chunk_content'] ?? ''));
+                    if ($content === '') {
+                        return '';
+                    }
+
+                    $document = trim((string) ($item['document_name'] ?? 'Dokumen tidak diketahui'));
+                    $topic = trim((string) ($item['topic'] ?? 'Tanpa topik'));
+                    $score = isset($item['score']) ? number_format((float) $item['score'], 4) : 'n/a';
+
+                    return "[Sumber: {$document} | Topik: {$topic} | Relevansi: {$score}]\n{$content}";
+                })
                 ->filter()
                 ->values();
 
