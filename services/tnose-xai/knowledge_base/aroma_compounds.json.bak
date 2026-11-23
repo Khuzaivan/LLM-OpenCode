@@ -1,0 +1,116 @@
+{
+  "knowledge_base_name": "T-Nose Tea Aroma Compounds",
+  "version": "1.0",
+  "description": "Hubungan senyawa volatil teh dengan kelompok aroma yang dilaporkan dalam literatur ilmiah.",
+  "compounds": [
+    {
+      "compound_id": "CMP001",
+      "compound_name": "Linalool",
+      "compound_family": "Terpene alcohol",
+      "aroma_descriptors": [
+        "Floral"
+      ],
+      "tea_wheel_category": "Floral",
+      "evidence_type": "Literature association",
+      "references": [
+        {
+          "authors": "Wang et al.",
+          "year": 2024,
+          "title": "The enhancement of flowery-like aroma in green tea under optimized processing conditions by sensory-directed flavor analysis",
+          "journal": "Food Chemistry: X",
+          "doi": "10.1016/j.fochx.2024.101427"
+        },
+        {
+          "authors": "Yu et al.",
+          "year": 2026,
+          "title": "Sensory-guided and statistical characterization of key odorants driving floral differentiation in three Anhui green teas",
+          "journal": "Food Chemistry: X",
+          "doi": "10.1016/j.fochx.2026.103936"
+        }
+      ]
+    },
+    {
+      "compound_id": "CMP002",
+      "compound_name": "Geraniol",
+      "compound_family": "Terpene alcohol",
+      "aroma_descriptors": [
+        "Floral"
+      ],
+      "tea_wheel_category": "Floral",
+      "evidence_type": "Literature association",
+      "references": [
+        {
+          "authors": "Wang et al.",
+          "year": 2024,
+          "title": "The enhancement of flowery-like aroma in green tea under optimized processing conditions by sensory-directed flavor analysis",
+          "journal": "Food Chemistry: X",
+          "doi": "10.1016/j.fochx.2024.101427"
+        },
+        {
+          "authors": "Yu et al.",
+          "year": 2026,
+          "title": "Sensory-guided and statistical characterization of key odorants driving floral differentiation in three Anhui green teas",
+          "journal": "Food Chemistry: X",
+          "doi": "10.1016/j.fochx.2026.103936"
+        }
+      ]
+    },
+    {
+      "compound_id": "CMP003",
+      "compound_name": "(Z)-Jasmone",
+      "compound_family": "Ketone",
+      "aroma_descriptors": [
+        "Floral"
+      ],
+      "tea_wheel_category": "Floral",
+      "evidence_type": "Literature association",
+      "references": [
+        {
+          "authors": "Wang et al.",
+          "year": 2024,
+          "title": "The enhancement of flowery-like aroma in green tea under optimized processing conditions by sensory-directed flavor analysis",
+          "journal": "Food Chemistry: X",
+          "doi": "10.1016/j.fochx.2024.101427"
+        }
+      ]
+    },
+    {
+      "compound_id": "CMP004",
+      "compound_name": "Linalool oxide",
+      "compound_family": "Oxygenated monoterpenoid",
+      "aroma_descriptors": [
+        "Floral"
+      ],
+      "tea_wheel_category": "Floral",
+      "evidence_type": "Literature association",
+      "references": [
+        {
+          "authors": "Wang et al.",
+          "year": 2024,
+          "title": "The enhancement of flowery-like aroma in green tea under optimized processing conditions by sensory-directed flavor analysis",
+          "journal": "Food Chemistry: X",
+          "doi": "10.1016/j.fochx.2024.101427"
+        }
+      ]
+    },
+    {
+      "compound_id": "CMP005",
+      "compound_name": "Beta-ionone",
+      "compound_family": "Ketone",
+      "aroma_descriptors": [
+        "Floral"
+      ],
+      "tea_wheel_category": "Floral",
+      "evidence_type": "Literature association",
+      "references": [
+        {
+          "authors": "Wang et al.",
+          "year": 2024,
+          "title": "The enhancement of flowery-like aroma in green tea under optimized processing conditions by sensory-directed flavor analysis",
+          "journal": "Food Chemistry: X",
+          "doi": "10.1016/j.fochx.2024.101427"
+        }
+      ]
+    }
+  ]
+}

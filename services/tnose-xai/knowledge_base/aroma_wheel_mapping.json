@@ -1,0 +1,216 @@
+{
+  "name": "T-Nose Tea Aroma Wheel Mapping",
+  "version": "1.1",
+  "wheel_reference": "Tea-Tasting-Wheel.pdf",
+  "categories": [
+    "Plants/Herbaceous",
+    "Floral",
+    "Milky",
+    "Nutty",
+    "Sweet",
+    "Fire/Animal",
+    "Fruit",
+    "Marine",
+    "Earthy"
+  ],
+  "mapping_type": "conservative_literature_vocabulary_alignment",
+  "sample_aroma_prediction": false,
+  "compounds": [
+    {
+      "compound_id": "CMP001",
+      "compound_name": "Linalool",
+      "aroma_descriptors": [
+        "Floral"
+      ],
+      "wheel_categories": [
+        "Floral"
+      ],
+      "mapping_status": "mapped_from_literature_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    },
+    {
+      "compound_id": "CMP002",
+      "compound_name": "Geraniol",
+      "aroma_descriptors": [
+        "Floral"
+      ],
+      "wheel_categories": [
+        "Floral"
+      ],
+      "mapping_status": "mapped_from_literature_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    },
+    {
+      "compound_id": "CMP003",
+      "compound_name": "(Z)-Jasmone",
+      "aroma_descriptors": [
+        "Floral"
+      ],
+      "wheel_categories": [
+        "Floral"
+      ],
+      "mapping_status": "mapped_from_literature_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    },
+    {
+      "compound_id": "CMP004",
+      "compound_name": "Linalool oxide",
+      "aroma_descriptors": [
+        "Floral"
+      ],
+      "wheel_categories": [
+        "Floral"
+      ],
+      "mapping_status": "mapped_from_literature_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    },
+    {
+      "compound_id": "CMP005",
+      "compound_name": "Beta-ionone",
+      "aroma_descriptors": [
+        "Floral"
+      ],
+      "wheel_categories": [
+        "Floral"
+      ],
+      "mapping_status": "mapped_from_literature_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    },
+    {
+      "compound_id": "CMP006",
+      "compound_name": "Hexanal",
+      "aroma_descriptors": [
+        "Green",
+        "Woody",
+        "Fatty",
+        "Grassy",
+        "Citrus-like"
+      ],
+      "wheel_categories": [
+        "Plants/Herbaceous"
+      ],
+      "mapping_status": "mapped_from_literature_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    },
+    {
+      "compound_id": "CMP007",
+      "compound_name": "Limonene",
+      "aroma_descriptors": [
+        "Lemon-like"
+      ],
+      "wheel_categories": [
+        "Fruit"
+      ],
+      "mapping_status": "mapped_from_literature_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    },
+    {
+      "compound_id": "CMP008",
+      "compound_name": "2-Methylbutanal",
+      "aroma_descriptors": [
+        "Chocolate-like",
+        "Nutty-like",
+        "Fermented",
+        "Musty"
+      ],
+      "wheel_categories": [
+        "Nutty"
+      ],
+      "mapping_status": "mapped_from_literature_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    },
+    {
+      "compound_id": "CMP009",
+      "compound_name": "1-Hexanol",
+      "aroma_descriptors": [
+        "Green",
+        "Fruity"
+      ],
+      "wheel_categories": [
+        "Plants/Herbaceous",
+        "Fruit"
+      ],
+      "mapping_status": "mapped_from_literature_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    },
+    {
+      "compound_id": "CMP010",
+      "compound_name": "2,3-Pentanedione",
+      "aroma_descriptors": [
+        "Buttery",
+        "Nutty",
+        "Toasted",
+        "Caramellic"
+      ],
+      "wheel_categories": [
+        "Nutty",
+        "Sweet"
+      ],
+      "mapping_status": "mapped_from_literature_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    },
+    {
+      "compound_id": "CMP011",
+      "compound_name": "Benzaldehyde",
+      "aroma_descriptors": [
+        "Sharp sweet",
+        "Almond-like",
+        "Woody"
+      ],
+      "wheel_categories": [
+        "Nutty",
+        "Sweet"
+      ],
+      "mapping_status": "mapped_from_literature_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    },
+    {
+      "compound_id": "CMP012",
+      "compound_name": "Benzyl alcohol",
+      "aroma_descriptors": [],
+      "wheel_categories": [],
+      "mapping_status": "unmapped_insufficient_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    },
+    {
+      "compound_id": "CMP013",
+      "compound_name": "Octanal",
+      "aroma_descriptors": [],
+      "wheel_categories": [],
+      "mapping_status": "unmapped_insufficient_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    },
+    {
+      "compound_id": "CMP014",
+      "compound_name": "Nonanal",
+      "aroma_descriptors": [],
+      "wheel_categories": [],
+      "mapping_status": "unmapped_insufficient_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    },
+    {
+      "compound_id": "CMP015",
+      "compound_name": "Decanal",
+      "aroma_descriptors": [],
+      "wheel_categories": [],
+      "mapping_status": "unmapped_insufficient_descriptors",
+      "mapping_basis": "Interpretasi deskriptor literatur ke kategori Tea Aroma Wheel",
+      "compound_verified_in_tnose_sample": false
+    }
+  ],
+  "review_note": "Kategori aroma merupakan pemetaan kosakata literatur, bukan bukti keberadaan senyawa atau prediksi aroma sampel T-Nose."
+}

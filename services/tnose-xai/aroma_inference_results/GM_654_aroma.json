@@ -1,0 +1,562 @@
+{
+  "sample_id": "GM 654",
+  "actual_category": "D",
+  "predicted_quality_category": "F",
+  "quality_probability": 0.36978806216931215,
+  "dominant_sensors": [
+    {
+      "sensor": "MQ3",
+      "sensor_knowledge": {
+        "sensor": "MQ3",
+        "shap_value": -0.04660162916101159,
+        "direction": "mengurangi",
+        "target_gases": [
+          "Alcohol"
+        ],
+        "other_reported_responses": [
+          "Methane",
+          "LPG",
+          "Carbon monoxide",
+          "Benzene",
+          "Hexane"
+        ],
+        "reference": {
+          "document": "dataset_enose_gambung2.pdf",
+          "publisher": "IEEE Sensors Journal",
+          "pages": [
+            4
+          ],
+          "section": "Table I - List of Gas Sensors"
+        },
+        "limitations": "Sensor tidak dapat mengidentifikasi senyawa alkohol tertentu secara individual."
+      },
+      "evidence_level": "sensor_literature",
+      "aroma_identification": false
+    },
+    {
+      "sensor": "MQ4",
+      "sensor_knowledge": {
+        "sensor": "MQ4",
+        "shap_value": 0.03517275763705874,
+        "direction": "mendukung",
+        "target_gases": [
+          "Methane"
+        ],
+        "other_reported_responses": [
+          "Ethanol",
+          "Propane"
+        ],
+        "reference": {
+          "document": "mq-4-(ver1_6)---manual.pdf",
+          "publisher": "Winsen Electronics",
+          "pages": [
+            3,
+            4
+          ]
+        },
+        "limitations": "Sensor terutama ditujukan untuk metana dan memiliki respons silang terhadap gas lain."
+      },
+      "evidence_level": "sensor_literature",
+      "aroma_identification": false
+    },
+    {
+      "sensor": "MQ135",
+      "sensor_knowledge": {
+        "sensor": "MQ135",
+        "shap_value": 0.03317315706249884,
+        "direction": "mendukung",
+        "target_gases": [
+          "Ammonia",
+          "Sulfide gases",
+          "Benzene-series vapors"
+        ],
+        "other_reported_responses": [
+          "Hydrogen",
+          "Toluene"
+        ],
+        "reference": {
+          "document": "mq135-(ver1_6)---manual.pdf",
+          "publisher": "Winsen Electronics",
+          "pages": [
+            3,
+            4
+          ]
+        },
+        "limitations": "Sensor dapat merespons campuran gas pencemar dan tidak dapat menentukan komposisi senyawa secara spesifik."
+      },
+      "evidence_level": "sensor_literature",
+      "aroma_identification": false
+    }
+  ],
+  "aroma_literature": {
+    "wheel_reference": "Tea-Tasting-Wheel.pdf",
+    "categories": {
+      "Plants/Herbaceous": [
+        {
+          "compound_id": "CMP006",
+          "compound_name": "Hexanal",
+          "aroma_descriptors": [
+            "Green",
+            "Woody",
+            "Fatty",
+            "Grassy",
+            "Citrus-like"
+          ],
+          "references": [
+            {
+              "authors": "Chen et al.",
+              "year": 2022,
+              "title": "Aroma quality evaluation of Dianhong black tea infusions by the combination of rapid gas phase electronic nose and multivariate statistical analysis",
+              "journal": "LWT - Food Science and Technology",
+              "doi": "10.1016/j.lwt.2021.112496",
+              "pages": [
+                4,
+                5
+              ],
+              "method": "Fast GC-E-Nose",
+              "tea_type": "Dianhong black tea infusion"
+            },
+            {
+              "authors": "Huang et al.",
+              "year": 2023,
+              "title": "Aroma Components Analysis and Origin Differentiation of Black Tea Based on ATD-GC-MS and E-Nose",
+              "journal": "Horticulturae",
+              "doi": "10.3390/horticulturae9080885",
+              "pages": [
+                1,
+                10
+              ],
+              "method": "ATD-GC-MS",
+              "tea_type": "Fuyun 6 black tea",
+              "study_scope": "Sampel teh hitam dari tiga wilayah di China; bukan sampel Gambung T-Nose."
+            }
+          ],
+          "evidence_scope": "literature_only"
+        },
+        {
+          "compound_id": "CMP009",
+          "compound_name": "1-Hexanol",
+          "aroma_descriptors": [
+            "Green",
+            "Fruity"
+          ],
+          "references": [
+            {
+              "authors": "Chen et al.",
+              "year": 2022,
+              "title": "Aroma quality evaluation of Dianhong black tea infusions by the combination of rapid gas phase electronic nose and multivariate statistical analysis",
+              "journal": "LWT - Food Science and Technology",
+              "doi": "10.1016/j.lwt.2021.112496",
+              "pages": [
+                4,
+                5
+              ],
+              "method": "Fast GC-E-Nose",
+              "tea_type": "Dianhong black tea infusion"
+            }
+          ],
+          "evidence_scope": "literature_only"
+        }
+      ],
+      "Floral": [
+        {
+          "compound_id": "CMP001",
+          "compound_name": "Linalool",
+          "aroma_descriptors": [
+            "Floral"
+          ],
+          "references": [
+            {
+              "authors": "Wang et al.",
+              "year": 2024,
+              "title": "The enhancement of flowery-like aroma in green tea under optimized processing conditions by sensory-directed flavor analysis",
+              "journal": "Food Chemistry: X",
+              "doi": "10.1016/j.fochx.2024.101427"
+            },
+            {
+              "authors": "Yu et al.",
+              "year": 2026,
+              "title": "Sensory-guided and statistical characterization of key odorants driving floral differentiation in three Anhui green teas",
+              "journal": "Food Chemistry: X",
+              "doi": "10.1016/j.fochx.2026.103936"
+            },
+            {
+              "authors": "Huang et al.",
+              "year": 2023,
+              "title": "Aroma Components Analysis and Origin Differentiation of Black Tea Based on ATD-GC-MS and E-Nose",
+              "journal": "Horticulturae",
+              "doi": "10.3390/horticulturae9080885",
+              "pages": [
+                1,
+                10
+              ],
+              "method": "ATD-GC-MS",
+              "tea_type": "Fuyun 6 black tea",
+              "study_scope": "Sampel teh hitam dari tiga wilayah di China; bukan sampel Gambung T-Nose."
+            }
+          ],
+          "evidence_scope": "literature_only"
+        },
+        {
+          "compound_id": "CMP002",
+          "compound_name": "Geraniol",
+          "aroma_descriptors": [
+            "Floral"
+          ],
+          "references": [
+            {
+              "authors": "Wang et al.",
+              "year": 2024,
+              "title": "The enhancement of flowery-like aroma in green tea under optimized processing conditions by sensory-directed flavor analysis",
+              "journal": "Food Chemistry: X",
+              "doi": "10.1016/j.fochx.2024.101427"
+            },
+            {
+              "authors": "Yu et al.",
+              "year": 2026,
+              "title": "Sensory-guided and statistical characterization of key odorants driving floral differentiation in three Anhui green teas",
+              "journal": "Food Chemistry: X",
+              "doi": "10.1016/j.fochx.2026.103936"
+            }
+          ],
+          "evidence_scope": "literature_only"
+        },
+        {
+          "compound_id": "CMP003",
+          "compound_name": "(Z)-Jasmone",
+          "aroma_descriptors": [
+            "Floral"
+          ],
+          "references": [
+            {
+              "authors": "Wang et al.",
+              "year": 2024,
+              "title": "The enhancement of flowery-like aroma in green tea under optimized processing conditions by sensory-directed flavor analysis",
+              "journal": "Food Chemistry: X",
+              "doi": "10.1016/j.fochx.2024.101427"
+            }
+          ],
+          "evidence_scope": "literature_only"
+        },
+        {
+          "compound_id": "CMP004",
+          "compound_name": "Linalool oxide",
+          "aroma_descriptors": [
+            "Floral"
+          ],
+          "references": [
+            {
+              "authors": "Wang et al.",
+              "year": 2024,
+              "title": "The enhancement of flowery-like aroma in green tea under optimized processing conditions by sensory-directed flavor analysis",
+              "journal": "Food Chemistry: X",
+              "doi": "10.1016/j.fochx.2024.101427"
+            }
+          ],
+          "evidence_scope": "literature_only"
+        },
+        {
+          "compound_id": "CMP005",
+          "compound_name": "Beta-ionone",
+          "aroma_descriptors": [
+            "Floral"
+          ],
+          "references": [
+            {
+              "authors": "Wang et al.",
+              "year": 2024,
+              "title": "The enhancement of flowery-like aroma in green tea under optimized processing conditions by sensory-directed flavor analysis",
+              "journal": "Food Chemistry: X",
+              "doi": "10.1016/j.fochx.2024.101427"
+            }
+          ],
+          "evidence_scope": "literature_only"
+        }
+      ],
+      "Nutty": [
+        {
+          "compound_id": "CMP008",
+          "compound_name": "2-Methylbutanal",
+          "aroma_descriptors": [
+            "Chocolate-like",
+            "Nutty-like",
+            "Fermented",
+            "Musty"
+          ],
+          "references": [
+            {
+              "authors": "Chen et al.",
+              "year": 2022,
+              "title": "Aroma quality evaluation of Dianhong black tea infusions by the combination of rapid gas phase electronic nose and multivariate statistical analysis",
+              "journal": "LWT - Food Science and Technology",
+              "doi": "10.1016/j.lwt.2021.112496",
+              "pages": [
+                4,
+                5
+              ],
+              "method": "Fast GC-E-Nose",
+              "tea_type": "Dianhong black tea infusion"
+            }
+          ],
+          "evidence_scope": "literature_only"
+        },
+        {
+          "compound_id": "CMP010",
+          "compound_name": "2,3-Pentanedione",
+          "aroma_descriptors": [
+            "Buttery",
+            "Nutty",
+            "Toasted",
+            "Caramellic"
+          ],
+          "references": [
+            {
+              "authors": "Chen et al.",
+              "year": 2022,
+              "title": "Aroma quality evaluation of Dianhong black tea infusions by the combination of rapid gas phase electronic nose and multivariate statistical analysis",
+              "journal": "LWT - Food Science and Technology",
+              "doi": "10.1016/j.lwt.2021.112496",
+              "pages": [
+                4,
+                5
+              ],
+              "method": "Fast GC-E-Nose",
+              "tea_type": "Dianhong black tea infusion"
+            }
+          ],
+          "evidence_scope": "literature_only"
+        },
+        {
+          "compound_id": "CMP011",
+          "compound_name": "Benzaldehyde",
+          "aroma_descriptors": [
+            "Sharp sweet",
+            "Almond-like",
+            "Woody"
+          ],
+          "references": [
+            {
+              "authors": "Chen et al.",
+              "year": 2022,
+              "title": "Aroma quality evaluation of Dianhong black tea infusions by the combination of rapid gas phase electronic nose and multivariate statistical analysis",
+              "journal": "LWT - Food Science and Technology",
+              "doi": "10.1016/j.lwt.2021.112496",
+              "pages": [
+                4,
+                5
+              ],
+              "method": "Fast GC-E-Nose",
+              "tea_type": "Dianhong black tea infusion"
+            }
+          ],
+          "evidence_scope": "literature_only"
+        }
+      ],
+      "Sweet": [
+        {
+          "compound_id": "CMP010",
+          "compound_name": "2,3-Pentanedione",
+          "aroma_descriptors": [
+            "Buttery",
+            "Nutty",
+            "Toasted",
+            "Caramellic"
+          ],
+          "references": [
+            {
+              "authors": "Chen et al.",
+              "year": 2022,
+              "title": "Aroma quality evaluation of Dianhong black tea infusions by the combination of rapid gas phase electronic nose and multivariate statistical analysis",
+              "journal": "LWT - Food Science and Technology",
+              "doi": "10.1016/j.lwt.2021.112496",
+              "pages": [
+                4,
+                5
+              ],
+              "method": "Fast GC-E-Nose",
+              "tea_type": "Dianhong black tea infusion"
+            }
+          ],
+          "evidence_scope": "literature_only"
+        },
+        {
+          "compound_id": "CMP011",
+          "compound_name": "Benzaldehyde",
+          "aroma_descriptors": [
+            "Sharp sweet",
+            "Almond-like",
+            "Woody"
+          ],
+          "references": [
+            {
+              "authors": "Chen et al.",
+              "year": 2022,
+              "title": "Aroma quality evaluation of Dianhong black tea infusions by the combination of rapid gas phase electronic nose and multivariate statistical analysis",
+              "journal": "LWT - Food Science and Technology",
+              "doi": "10.1016/j.lwt.2021.112496",
+              "pages": [
+                4,
+                5
+              ],
+              "method": "Fast GC-E-Nose",
+              "tea_type": "Dianhong black tea infusion"
+            }
+          ],
+          "evidence_scope": "literature_only"
+        }
+      ],
+      "Fruit": [
+        {
+          "compound_id": "CMP007",
+          "compound_name": "Limonene",
+          "aroma_descriptors": [
+            "Lemon-like"
+          ],
+          "references": [
+            {
+              "authors": "Chen et al.",
+              "year": 2022,
+              "title": "Aroma quality evaluation of Dianhong black tea infusions by the combination of rapid gas phase electronic nose and multivariate statistical analysis",
+              "journal": "LWT - Food Science and Technology",
+              "doi": "10.1016/j.lwt.2021.112496",
+              "pages": [
+                4,
+                5
+              ],
+              "method": "Fast GC-E-Nose",
+              "tea_type": "Dianhong black tea infusion"
+            }
+          ],
+          "evidence_scope": "literature_only"
+        },
+        {
+          "compound_id": "CMP009",
+          "compound_name": "1-Hexanol",
+          "aroma_descriptors": [
+            "Green",
+            "Fruity"
+          ],
+          "references": [
+            {
+              "authors": "Chen et al.",
+              "year": 2022,
+              "title": "Aroma quality evaluation of Dianhong black tea infusions by the combination of rapid gas phase electronic nose and multivariate statistical analysis",
+              "journal": "LWT - Food Science and Technology",
+              "doi": "10.1016/j.lwt.2021.112496",
+              "pages": [
+                4,
+                5
+              ],
+              "method": "Fast GC-E-Nose",
+              "tea_type": "Dianhong black tea infusion"
+            }
+          ],
+          "evidence_scope": "literature_only"
+        }
+      ]
+    },
+    "unmapped_compounds": [
+      {
+        "compound_id": "CMP012",
+        "compound_name": "Benzyl alcohol",
+        "aroma_descriptors": [],
+        "references": [
+          {
+            "authors": "Huang et al.",
+            "year": 2023,
+            "title": "Aroma Components Analysis and Origin Differentiation of Black Tea Based on ATD-GC-MS and E-Nose",
+            "journal": "Horticulturae",
+            "doi": "10.3390/horticulturae9080885",
+            "pages": [
+              1,
+              10
+            ],
+            "method": "ATD-GC-MS",
+            "tea_type": "Fuyun 6 black tea",
+            "study_scope": "Sampel teh hitam dari tiga wilayah di China; bukan sampel Gambung T-Nose."
+          }
+        ],
+        "evidence_scope": "literature_only"
+      },
+      {
+        "compound_id": "CMP013",
+        "compound_name": "Octanal",
+        "aroma_descriptors": [],
+        "references": [
+          {
+            "authors": "Huang et al.",
+            "year": 2023,
+            "title": "Aroma Components Analysis and Origin Differentiation of Black Tea Based on ATD-GC-MS and E-Nose",
+            "journal": "Horticulturae",
+            "doi": "10.3390/horticulturae9080885",
+            "pages": [
+              1,
+              10
+            ],
+            "method": "ATD-GC-MS",
+            "tea_type": "Fuyun 6 black tea",
+            "study_scope": "Sampel teh hitam dari tiga wilayah di China; bukan sampel Gambung T-Nose."
+          }
+        ],
+        "evidence_scope": "literature_only"
+      },
+      {
+        "compound_id": "CMP014",
+        "compound_name": "Nonanal",
+        "aroma_descriptors": [],
+        "references": [
+          {
+            "authors": "Huang et al.",
+            "year": 2023,
+            "title": "Aroma Components Analysis and Origin Differentiation of Black Tea Based on ATD-GC-MS and E-Nose",
+            "journal": "Horticulturae",
+            "doi": "10.3390/horticulturae9080885",
+            "pages": [
+              1,
+              10
+            ],
+            "method": "ATD-GC-MS",
+            "tea_type": "Fuyun 6 black tea",
+            "study_scope": "Sampel teh hitam dari tiga wilayah di China; bukan sampel Gambung T-Nose."
+          }
+        ],
+        "evidence_scope": "literature_only"
+      },
+      {
+        "compound_id": "CMP015",
+        "compound_name": "Decanal",
+        "aroma_descriptors": [],
+        "references": [
+          {
+            "authors": "Huang et al.",
+            "year": 2023,
+            "title": "Aroma Components Analysis and Origin Differentiation of Black Tea Based on ATD-GC-MS and E-Nose",
+            "journal": "Horticulturae",
+            "doi": "10.3390/horticulturae9080885",
+            "pages": [
+              1,
+              10
+            ],
+            "method": "ATD-GC-MS",
+            "tea_type": "Fuyun 6 black tea",
+            "study_scope": "Sampel teh hitam dari tiga wilayah di China; bukan sampel Gambung T-Nose."
+          }
+        ],
+        "evidence_scope": "literature_only"
+      }
+    ]
+  },
+  "aroma_inference": {
+    "predicted_aroma": null,
+    "aroma_confidence": null,
+    "verification_status": "not_verified",
+    "inference_status": "insufficient_direct_evidence",
+    "reason": "Sensor SHAP yang tersedia menjelaskan klasifikasi kualitas, bukan aroma. Literatur senyawa dan Tea Aroma Wheel belum memberikan hubungan empiris antara sampel ini dan aroma spesifik."
+  },
+  "scientific_rules": {
+    "shap_is_molecule_identification": false,
+    "wheel_is_sample_measurement": false,
+    "literature_is_sample_gcms": false,
+    "may_claim_specific_sample_aroma": false
+  }
+}

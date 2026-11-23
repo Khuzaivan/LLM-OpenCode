@@ -1,0 +1,154 @@
+{
+    "knowledge_base_name": "T-Nose Sensor Knowledge Base",
+    "version": "1.0",
+    "description": "Referensi sensitivitas gas sensor untuk interpretasi XAI T-Nose.",
+    "sensors": [
+        {
+            "sensor_id": "MQ6",
+            "manufacturer": "Winsen",
+            "sensor_type": "Metal Oxide Semiconductor",
+            "target_gases": ["LPG", "Propane"],
+            "other_gases_in_sensitivity_curve": ["Methane", "Ethanol"],
+            "reference": {
+                "document": "MQ-6 (Ver1.4) - Manual.pdf",
+                "publisher": "Winsen Electronics",
+                "pages": [3, 4]
+            },
+            "limitations": "Respons sensor tidak membuktikan keberadaan senyawa tertentu dalam sampel teh."
+        },
+        {
+            "sensor_id": "MQ4",
+            "manufacturer": "Winsen",
+            "sensor_type": "Metal Oxide Semiconductor",
+            "target_gases": ["Methane"],
+            "other_gases_in_sensitivity_curve": ["Ethanol", "Propane"],
+            "reference": {
+                "document": "mq-4-(ver1_6)---manual.pdf",
+                "publisher": "Winsen Electronics",
+                "pages": [3, 4]
+            },
+            "limitations": "Sensor terutama ditujukan untuk metana dan memiliki respons silang terhadap gas lain."
+        },
+        {
+            "sensor_id": "MQ2",
+            "manufacturer": "Winsen",
+            "sensor_type": "Metal Oxide Semiconductor",
+            "target_gases": ["Flammable gases", "Smoke", "Propane"],
+            "other_gases_in_sensitivity_curve": ["Methane", "Alcohol"],
+            "reference": {
+                "document": "mq-2.pdf",
+                "publisher": "Winsen Electronics",
+                "pages": [3, 4]
+            },
+            "limitations": "Respons terhadap berbagai gas mudah terbakar tidak dapat digunakan untuk mengidentifikasi satu senyawa aroma."
+        },
+        {
+            "sensor_id": "MQ7",
+            "manufacturer": "Winsen",
+            "sensor_type": "Metal Oxide Semiconductor",
+            "target_gases": ["Carbon Monoxide"],
+            "other_gases_in_sensitivity_curve": ["Methane", "Hydrogen"],
+            "reference": {
+                "document": "MQ_7_Ver1_3___Manual-2490180.pdf",
+                "publisher": "Winsen Electronics",
+                "pages": [3, 4]
+            },
+            "limitations": "Pengukuran CO membutuhkan prosedur siklus pemanasan dan kalibrasi yang sesuai."
+        },
+        {
+            "sensor_id": "MQ135",
+            "manufacturer": "Winsen",
+            "sensor_type": "Metal Oxide Semiconductor",
+            "target_gases": [
+                "Ammonia",
+                "Sulfide gases",
+                "Benzene-series vapors"
+            ],
+            "other_gases_in_sensitivity_curve": ["Hydrogen", "Toluene"],
+            "reference": {
+                "document": "mq135-(ver1_6)---manual.pdf",
+                "publisher": "Winsen Electronics",
+                "pages": [3, 4]
+            },
+            "limitations": "Sensor dapat merespons campuran gas pencemar dan tidak dapat menentukan komposisi senyawa secara spesifik."
+        },
+
+        {
+            "sensor_id": "MQ3",
+            "manufacturer": "Not specified in reference",
+            "sensor_type": "Metal Oxide Semiconductor",
+            "target_gases": ["Alcohol"],
+            "other_reported_responses": [
+                "Methane",
+                "LPG",
+                "Carbon monoxide",
+                "Benzene",
+                "Hexane"
+            ],
+            "reference": {
+                "document": "dataset_enose_gambung2.pdf",
+                "publisher": "IEEE Sensors Journal",
+                "pages": [4],
+                "section": "Table I - List of Gas Sensors"
+            },
+            "limitations": "Sensor tidak dapat mengidentifikasi senyawa alkohol tertentu secara individual."
+        },
+        {
+            "sensor_id": "MQ5",
+            "manufacturer": "Not specified in reference",
+            "sensor_type": "Metal Oxide Semiconductor",
+            "target_gases": ["LPG", "Natural gas", "Town gas"],
+            "reference": {
+                "document": "dataset_enose_gambung2.pdf",
+                "publisher": "IEEE Sensors Journal",
+                "pages": [4],
+                "section": "Table I - List of Gas Sensors"
+            },
+            "limitations": "Respons sensor tidak cukup untuk mengidentifikasi komponen kimia individual dari campuran gas."
+        },
+        {
+            "sensor_id": "MQ138",
+            "manufacturer": "Not specified in reference",
+            "sensor_type": "Metal Oxide Semiconductor",
+            "target_gases": ["Alcohols", "Ketones", "Aldehydes", "Benzene"],
+            "reference": {
+                "document": "dataset_enose_gambung2.pdf",
+                "publisher": "IEEE Sensors Journal",
+                "pages": [4],
+                "section": "Table I - List of Gas Sensors"
+            },
+            "limitations": "Respons terhadap kelompok senyawa tidak membuktikan keberadaan senyawa volatil tertentu pada sampel teh."
+        },
+        {
+            "sensor_id": "TGS2602",
+            "manufacturer": "Figaro",
+            "sensor_type": "Metal Oxide Semiconductor",
+            "target_gases": [
+                "Air contaminants",
+                "Volatile organic compounds",
+                "Ammonia",
+                "Hydrogen sulfide"
+            ],
+            "reference": {
+                "document": "dataset_enose_gambung2.pdf",
+                "publisher": "IEEE Sensors Journal",
+                "pages": [4],
+                "section": "Table I - List of Gas Sensors"
+            },
+            "limitations": "Sensor merespons berbagai gas dan VOC sehingga tidak dapat digunakan untuk memastikan satu senyawa aroma."
+        },
+        {
+            "sensor_id": "TGS2620",
+            "manufacturer": "Figaro",
+            "sensor_type": "Metal Oxide Semiconductor",
+            "target_gases": ["Alcohol vapors", "Organic solvent vapors"],
+            "reference": {
+                "document": "dataset_enose_gambung2.pdf",
+                "publisher": "IEEE Sensors Journal",
+                "pages": [4],
+                "section": "Table I - List of Gas Sensors"
+            },
+            "limitations": "Sensor tidak dapat membedakan setiap jenis alkohol atau pelarut organik tanpa kalibrasi dan pengujian tambahan."
+        }
+    ]
+}

@@ -1,0 +1,73 @@
+{
+  "sample_id": "GM 646",
+  "kategori_prediksi": "E",
+  "ringkasan": "Model Random Forest memprediksi sampel GM 646 masuk ke dalam kategori kualitas E dengan probabilitas terakumulasi sebesar 79,89% (0.7988) berdasarkan 60 kali pembacaan sensor.",
+  "kontribusi_sensor": [
+    {
+      "sensor": "MQ2",
+      "penjelasan": "Sensor MQ2 memberikan kontribusi positif sebesar 0.1005 (nilai SHAP) yang mendukung keputusan model memprediksi kelas E. Sensor ini sensitif terhadap gas mudah terbakar, asap, dan propana, namun respons sensor tidak dapat mengidentifikasi senyawa molekul tunggal.",
+      "sumber": "mq-2.pdf (Winsen Electronics, hal. 3-4)"
+    },
+    {
+      "sensor": "MQ135",
+      "penjelasan": "Sensor MQ135 memberikan kontribusi positif sebesar 0.0983 (nilai SHAP) yang mendukung prediksi kelas E. Sensor ini merespons amonia, gas sulfida, dan uap seri benzena, tetapi hanya mengukur respons campuran gas dan tidak mengukur komposisi kimia secara spesifik.",
+      "sumber": "mq135-(ver1_6)---manual.pdf (Winsen Electronics, hal. 3-4)"
+    },
+    {
+      "sensor": "MQ3",
+      "penjelasan": "Sensor MQ3 memberikan kontribusi positif sebesar 0.0867 (nilai SHAP) yang mendukung prediksi kelas E. Sensor ini memiliki sensitivitas utama terhadap alkohol, namun tidak mampu menentukan jenis senyawa alkohol secara individual.",
+      "sumber": "dataset_enose_gambung2.pdf (IEEE Sensors Journal, hal. 4)"
+    }
+  ],
+  "konteks_aroma_literatur": "Literatur ilmiah dan Tea Tasting Wheel mencatat berbagai kelompok aroma pada teh seperti Floral (bunga), Plants/Herbaceous (tanaman/herba), Fruit (buah), Nutty (kacang-kacangan), dan Sweet (manis) yang berasosiasi dengan senyawa seperti Linalool, Geraniol, Hexanal, atau Limonene dalam studi lain. Informasi senyawa ini berasal dari penelitian teh lain (seperti teh hijau Anhui atau teh hitam Dianhong) dan BUKAN merupakan aroma yang terverifikasi pada sampel GM 646.",
+  "sumber_aroma": [
+    {
+      "judul": "The enhancement of flowery-like aroma in green tea under optimized processing conditions by sensory-directed flavor analysis",
+      "doi": "10.1016/j.fochx.2024.101427"
+    },
+    {
+      "judul": "Sensory-guided and statistical characterization of key odorants driving floral differentiation in three Anhui green teas",
+      "doi": "10.1016/j.fochx.2026.103936"
+    },
+    {
+      "judul": "Aroma Components Analysis and Origin Differentiation of Black Tea Based on ATD-GC-MS and E-Nose",
+      "doi": "10.3390/horticulturae9080885"
+    },
+    {
+      "judul": "Aroma quality evaluation of Dianhong black tea infusions by the combination of rapid gas phase electronic nose and multivariate statistical analysis",
+      "doi": "10.1016/j.lwt.2021.112496"
+    }
+  ],
+  "keterbatasan": "Analisis SHAP dan respons sensor elektronik hanya menggambarkan kontribusi fitur terhadap probabilitas kelas kualitas pada model, bukan bukti keberadaan atau konsentrasi molekul kimia tertentu. Karakter aroma spesifik maupun kandungan senyawa pada sampel GM 646 belum terverifikasi secara langsung.",
+  "status_verifikasi_aroma": "belum_terverifikasi",
+  "aroma_wheel_reference": {
+    "scope": "literature_only",
+    "is_sample_prediction": false,
+    "categories": {
+      "Floral": [
+        "Linalool",
+        "Geraniol",
+        "(Z)-Jasmone",
+        "Linalool oxide",
+        "Beta-ionone"
+      ],
+      "Plants/Herbaceous": [
+        "Hexanal",
+        "1-Hexanol"
+      ],
+      "Fruit": [
+        "Limonene",
+        "1-Hexanol"
+      ],
+      "Nutty": [
+        "2-Methylbutanal",
+        "2,3-Pentanedione",
+        "Benzaldehyde"
+      ],
+      "Sweet": [
+        "2,3-Pentanedione",
+        "Benzaldehyde"
+      ]
+    }
+  }
+}
