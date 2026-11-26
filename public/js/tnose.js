@@ -1,264 +1,408 @@
-/* T-Nose XAI - interaksi halaman /teh
-   Vanilla JS, tanpa dependensi, mengikuti gaya proyek yang memakai asset() langsung. */
 
+/* T-Nose XAI - Random Forest + SHAP */
 (function () {
     'use strict';
 
-    var result = document.getElementById('result');
-    var current = null;
+    const result = document.getElementById('result');
+    if (!result) return;
 
     function esc(value) {
-        return String(value === null || value === undefined ? '' : value)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
-    function num(value) {
-        var n = Number(value);
-        return isNaN(n) ? '0.0000' : n.toFixed(4);
+    function number(value, digits = 4) {
+        const n = Number(value);
+        return Number.isFinite(n) ? n.toFixed(digits) : '-';
     }
 
-    function post(url, body) {
-        return fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': TNOSE.csrf },
-            body: JSON.stringify(body || {})
-        }).then(function (r) { return r.json(); });
+    function percent(value) {
+        return number(Number(value) * 100, 2) + '%';
     }
 
-    /* ---------------------------- render parts ---------------------------- */
+    function kv(label, value) {
+        return `
+            <div class="tn-kv-item">
+                <div class="tn-kv-val">${esc(value)}</div>
+                <div class="tn-kv-key">${esc(label)}</div>
+            </div>
+        `;
+    }
 
-    function renderPrediction(pred) {
-        var p = pred.prediction || {};
-        var items = '';
+    function renderPrediction(ex) {
+        const p = ex.prediction || {};
+        const probs = p.class_probabilities || {};
 
-        if (p.predicted_class !== undefined) {
-            items += kv('Kelompok aroma', 'Klaster ' + p.predicted_class);
-            items += kv('Probabilitas', num(p.value));
-            var probs = p.probabilities || {};
-            Object.keys(probs).forEach(function (k) {
-                items += kv('P(klaster ' + k + ')', num(probs[k]));
-            });
+        let html = `
+            <div class="tn-card">
+                <h2>Hasil Prediksi — ${esc(ex.sample_id)}</h2>
+                <p class="tn-sub">
+                    Prediksi kategori teh menggunakan Random Forest
+                </p>
+
+                <div class="tn-kv">
+                    ${kv('Kategori Prediksi', p.predicted_category || '-')}
+                    ${kv('Probabilitas Model',
+                        percent(p.aggregated_probability))}
+                    ${kv('Jumlah Pembacaan',
+                        ex.number_of_readings ?? '-')}
+                    ${kv('Kategori Aktual',
+                        p.actual_category ?? 'Tidak tersedia')}
+                </div>
+
+                <h3>Probabilitas Setiap Kategori</h3>
+                <table class="tn-table">
+                    <thead>
+                        <tr>
+                            <th>Kategori</th>
+                            <th>Probabilitas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        Object.entries(probs).forEach(([category, probability]) => {
+            html += `
+                <tr>
+                    <td>${esc(category)}</td>
+                    <td>${percent(probability)}</td>
+                </tr>
+            `;
+        });
+
+        html += `
+                    </tbody>
+                </table>
+
+                <div class="tn-note tn-note-info">
+                    Probabilitas merupakan keluaran model,
+                    bukan jaminan ketepatan prediksi.
+                </div>
+            </div>
+        `;
+
+        return html;
+    }
+
+    function renderSHAP(ex) {
+        const xai = ex.explainability || {};
+        const sensors = xai.sensors || [];
+
+        if (!sensors.length) {
+            return `
+                <div class="tn-card">
+                    <h2>Penjelasan SHAP</h2>
+                    <p>Data SHAP belum tersedia.</p>
+                </div>
+            `;
+        }
+
+        const max = Math.max(
+            ...sensors.map(s => Math.abs(Number(s.shap_value) || 0)),
+            0.000001
+        );
+
+        let rows = '';
+
+        sensors.forEach(sensor => {
+            const value = Number(sensor.shap_value) || 0;
+            const width = Math.abs(value) / max * 100;
+            const positive = value >= 0;
+
+            rows += `
+                <tr>
+                    <td class="tn-mono">
+                        ${esc(sensor.sensor)}
+                    </td>
+                    <td class="tn-mono">
+                        ${number(sensor.mean_sensor_value, 2)}
+                    </td>
+                    <td class="tn-mono ${positive ? 'tn-pos' : 'tn-neg'}">
+                        ${positive ? '+' : ''}${number(value, 5)}
+                    </td>
+                    <td style="width:30%">
+                        <div class="tn-bar-track">
+                            <div class="${positive ? 'tn-bar' : 'tn-bar neg'}"
+                                 style="width:${width}%">
+                            </div>
+                        </div>
+                    </td>
+                    <td>${esc(sensor.direction)}</td>
+                </tr>
+            `;
+        });
+
+        return `
+            <div class="tn-card">
+                <h2>Explainable AI — SHAP</h2>
+                <p class="tn-sub">
+                    Kontribusi sensor terhadap prediksi kategori
+                    ${esc(xai.explained_class)}.
+                </p>
+
+                <div class="tn-kv">
+                    ${kv('Metode', xai.method || 'SHAP')}
+                    ${kv('Base Value', number(xai.base_value, 6))}
+                    ${kv('Probabilitas Rekonstruksi',
+                        percent(xai.reconstructed_probability))}
+                    ${kv('Validasi Additivity',
+                        xai.additivity_valid === true ? 'Valid' : 'Perlu diperiksa')}
+                </div>
+
+                <h3>Kontribusi Sensor</h3>
+
+                <table class="tn-table">
+                    <thead>
+                        <tr>
+                            <th>Sensor</th>
+                            <th>Rata-rata Nilai</th>
+                            <th>SHAP</th>
+                            <th>Relatif</th>
+                            <th>Arah</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+
+                <div class="tn-note tn-note-info">
+                    Nilai SHAP positif mendukung probabilitas
+                    kategori yang dijelaskan. Nilai negatif
+                    menguranginya. Kontribusi SHAP bukan
+                    konsentrasi senyawa atau intensitas aroma.
+                </div>
+            </div>
+        `;
+    }
+
+    function extractNarrative(narration) {
+        if (typeof narration === 'string') return narration;
+        if (!narration || typeof narration !== 'object') return '';
+        for (const key of ['narrative', 'reply', 'text', 'catatan']) {
+            if (typeof narration[key] === 'string' && narration[key].trim()) {
+                return narration[key];
+            }
+        }
+        return '';
+    }
+
+    function renderNarrativeText(message) {
+        // Trim setiap paragraf supaya whitespace dari template/LLM
+        // tidak membuat baris pertama tampak menjorok ke kanan.
+        const paragraphs = String(message || '')
+            .replace(/\r\n?/g, '\n')
+            .trim()
+            .split(/\n\s*\n/)
+            .map(part => part.trim().replace(/\n\s*/g, ' '))
+            .filter(Boolean);
+
+        if (!paragraphs.length) {
+            return '<p>Format narasi belum tersedia.</p>';
+        }
+
+        return paragraphs.map(paragraph =>
+            `<p class="tn-narrative-paragraph">${esc(paragraph)}</p>`
+        ).join('');
+    }
+
+    function renderReferences(narration, message) {
+        const rag = narration && typeof narration === 'object' ? narration.rag : null;
+        if (!rag) {
+            return `
+                <div class="tn-rag-empty">
+                    Metadata referensi RAG belum tersedia pada respons ini.
+                </div>
+            `;
+        }
+
+        const refs = Array.isArray(rag.references) ? rag.references : [];
+        const isOk = rag.status === 'ok';
+        const citedIds = new Set();
+        for (const match of String(message).matchAll(/\[R(\d+)\]/gi)) {
+            citedIds.add(Number(match[1]));
+        }
+
+        const statusText = isOk ? 'Retrieval berhasil' :
+            (rag.status === 'unavailable' ? 'Retrieval tidak tersedia' :
+                'Retrieval belum berhasil');
+
+        let html = `
+            <section class="tn-rag-section" aria-label="Referensi dari RAG">
+                <div class="tn-rag-header">
+                    <h3>Referensi RAG</h3>
+                    <span class="tn-rag-status ${isOk ? 'tn-rag-ok' : 'tn-rag-warning'}">
+                        ${esc(statusText)} · ${refs.length} sumber
+                    </span>
+                </div>
+                <p class="tn-rag-help">
+                    Nomor [R1], [R2], dst. mengikuti urutan dokumen yang
+                    diberikan ke LLM. Skor similarity adalah kedekatan teks,
+                    bukan tingkat kebenaran ilmiah.
+                </p>
+        `;
+
+        if (!refs.length) {
+            html += '<p class="tn-rag-empty">Tidak ada referensi yang dapat ditampilkan.</p>';
         } else {
-            items += kv('Skor aroma', num(p.value));
-            items += kv('Kategori', esc(p.band || '-'));
+            refs.forEach((ref, i) => {
+                const numberId = i + 1;
+                const cited = citedIds.has(numberId);
+                const rawScore = Number(ref.score);
+                const scoreText = Number.isFinite(rawScore) ? rawScore.toFixed(3) : '-';
+                const rawContent = typeof ref.chunk_content === 'string'
+                    ? ref.chunk_content.trim() : '';
+                const excerpt = rawContent.length > 850
+                    ? `${rawContent.slice(0, 850)}…` : rawContent;
+                const sourceName = ref.document_name || 'Dokumen tanpa nama';
+                const index = ref.chunk_index ?? '-';
+
+                html += `
+                    <details class="tn-rag-item" ${cited ? 'open' : ''}>
+                        <summary class="tn-rag-summary">
+                            <span class="tn-rag-ref">R${numberId}</span>
+                            <span class="tn-rag-source">
+                                <strong>${esc(sourceName)}</strong>
+                                <small>${esc(ref.topic || 'Topik tidak tersedia')}</small>
+                            </span>
+                            <span class="tn-rag-tag ${cited ? 'tn-rag-cited' : ''}">
+                                ${cited ? 'Dikutip LLM' : 'Hasil retrieval'}
+                            </span>
+                        </summary>
+                        <div class="tn-rag-detail">
+                            <div>Chunk ${esc(index)} · Similarity ${esc(scoreText)}</div>
+                            <p>${esc(excerpt || 'Cuplikan tidak tersedia.')}</p>
+                        </div>
+                    </details>
+                `;
+            });
         }
 
-        if (pred.cluster !== undefined && pred.cluster !== null) {
-            items += kv('Cluster KMeans', String(pred.cluster));
+        if (Array.isArray(rag.warnings) && rag.warnings.length) {
+            html += `<p class="tn-rag-empty">Catatan: ${esc(rag.warnings.join('; '))}</p>`;
         }
-        items += kv('Mode model', esc(pred.mode || '-'));
-
-        return '<div class="tn-kv">' + items + '</div>';
-    }
-
-    function kv(key, value) {
-        return '<div class="tn-kv-item"><div class="tn-kv-val">' + value +
-            '</div><div class="tn-kv-key">' + esc(key) + '</div></div>';
-    }
-
-    function renderBands(desc) {
-        var rows = '';
-        Object.keys(desc || {}).forEach(function (sensor) {
-            var info = desc[sensor];
-            var band = String(info.band || '').toLowerCase();
-            var cls = band === 'tinggi' ? 'tn-band-high' : (band === 'rendah' ? 'tn-band-low' : 'tn-band-normal');
-            rows += '<tr><td class="tn-mono">' + esc(sensor) + '</td>' +
-                '<td class="tn-mono">' + esc(info.value) + '</td>' +
-                '<td class="tn-mono">' + esc(info.z) + '</td>' +
-                '<td><span class="tn-band ' + cls + '">' + esc(info.band) + '</span></td></tr>';
-        });
-
-        return '<table class="tn-table"><thead><tr><th>Sensor</th><th>Nilai</th><th>z-score</th><th>Zona</th></tr></thead>' +
-            '<tbody>' + rows + '</tbody></table>';
-    }
-
-    function renderFeatures(features, withRule) {
-        if (!features || !features.length) {
-            return '<p class="tn-sub">Tidak ada data.</p>';
-        }
-
-        var max = 0;
-        features.forEach(function (f) {
-            max = Math.max(max, Math.abs(Number(f.contribution || f.importance || 0)));
-        });
-        max = max || 1;
-
-        var rows = features.map(function (f) {
-            var value = Number(f.contribution !== undefined ? f.contribution : f.importance);
-            var cls = value >= 0 ? 'tn-pos' : 'tn-neg';
-            var width = Math.round(Math.abs(value) / max * 100);
-            var barCls = value >= 0 ? 'tn-bar' : 'tn-bar neg';
-            return '<tr>' +
-                '<td class="tn-mono">' + esc(f.sensor) + (withRule && f.rule ? '<div style="color:var(--tn-muted);font-size:0.65rem">' + esc(f.rule) + '</div>' : '') + '</td>' +
-                '<td class="tn-mono ' + cls + '">' + (value >= 0 ? '+' : '') + num(value) + '</td>' +
-                '<td style="width:35%"><div class="tn-bar-track"><div class="' + barCls + '" style="width:' + width + '%"></div></div></td>' +
-                '<td style="color:var(--tn-muted);font-size:0.7rem">' + esc(f.direction || 'global') + '</td>' +
-                '</tr>';
-        });
-
-        return '<table class="tn-table"><thead><tr><th>Sensor</th><th>Kontribusi</th><th>Relatif</th><th>Arah</th></tr></thead>' +
-            '<tbody>' + rows.join('') + '</tbody></table>';
+        return html + '</section>';
     }
 
     function renderNarration(narration) {
-        if (!narration) { return ''; }
-
-        var wheelTerms = '';
-        var terms = narration.wheel_terms || narration.aroma_terms || [];
-        if (terms && terms.length) {
-            var categoryMap = {
-                floral: 'tn-chip-teal',
-                fruity: 'tn-chip-amber',
-                green: 'tn-chip-green',
-                woody: 'tn-chip-indigo',
-                roasted: 'tn-chip-red',
-                other: 'tn-chip-blue'
-            };
-            var chips = '';
-            terms.forEach(function (t) {
-                var cls = categoryMap[t.category] || 'tn-chip-blue';
-                chips += '<span class="tn-chip ' + cls + '">' + esc(t.term) + '</span>';
-            });
-            wheelTerms = '<div style="margin-bottom:12px"><div class="tn-label">Term Aroma</div>' + chips + '</div>';
+        if (!narration) {
+            return `
+                <div class="tn-card">
+                    <h2>Penjelasan LLM</h2>
+                    <p class="tn-sub">Narasi belum tersedia.</p>
+                </div>
+            `;
         }
 
-        var aromas = '';
-        (narration.aromas || []).forEach(function (a) {
-            aromas += '<div class="tn-aroma"><span class="tn-aroma-name">' + esc(a.term) + '</span>' +
-                '<span class="tn-aroma-sensors tn-mono">' + esc((a.sensors || []).join(', ') || 'tanpa sensor') + '</span></div>';
-        });
+        const message = extractNarrative(narration);
+        const isObject = typeof narration === 'object' && narration !== null;
+        const source = isObject && narration.source === 'opencode' ? 'OpenCode' : 'Narasi cadangan';
+        const provider = isObject && narration.provider ? narration.provider : null;
+        const model = isObject && narration.model ? narration.model : null;
+        const agent = isObject && narration.agent ? narration.agent : null;
+        const meta = [provider && `Provider: ${provider}`, model && `Model: ${model}`,
+            agent && `Agent: ${agent}`].filter(Boolean);
 
-        var validation = narration.validation || {};
-        var badge = validation.valid
-            ? '<span class="tn-pill tn-pill-good"><span class="tn-dot"></span>Terverifikasi sensor</span>'
-            : '<span class="tn-pill tn-pill-warn"><span class="tn-dot"></span>Ada catatan</span>';
-
-        var issues = '';
-        if (validation.issues && validation.issues.length) {
-            issues = '<div class="tn-note tn-note-warn" style="margin-top:10px"><strong>Catatan validasi:</strong><ul class="tn-limits">' +
-                validation.issues.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></div>';
-        }
-
-        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">' +
-            wheelTerms +
-            badge +
-            '<span class="tn-mono" style="color:var(--tn-muted);font-size:0.68rem">sumber: ' +
-            esc(narration.source === 'gemini' ? narration.model : 'aturan lokal') + '</span></div>' +
-            (aromas || '<p class="tn-sub">Tidak ada aroma yang teridentifikasi.</p>') +
-            (narration.catatan ? '<div class="tn-note tn-note-info" style="margin-top:8px">' + esc(narration.catatan) + '</div>' : '') +
-            '<div style="margin-top:8px;font-size:0.75rem;color:var(--tn-muted)">Tingkat keyakinan: <strong>' +
-            esc(narration.keyakinan || '-') + '</strong></div>' +
-            (narration.proper ? '<div style="margin-top:6px;font-size:0.75rem;color:var(--tn-muted);font-style:italic">' + esc(narration.proper) + '</div>' : '') +
-            issues;
-    }
-
-    function renderPlots(plots) {
-        var out = '';
-        Object.keys(plots || {}).forEach(function (key) {
-            out += '<div style="margin-bottom:14px"><div class="tn-label">' + esc(key) + '</div>' +
-                '<img class="tn-img" loading="lazy" alt="' + esc(key) + '" src="/storage/' + esc(plots[key]) + '"></div>';
-        });
-        return out;
+        return `
+            <div class="tn-card">
+                <h2>Penjelasan LLM</h2>
+                <p class="tn-sub">Interpretasi prediksi berdasarkan SHAP dan referensi yang tersedia.</p>
+                <div class="tn-narrative-meta">
+                    <span class="tn-rag-status ${source === 'OpenCode' ? 'tn-rag-ok' : 'tn-rag-warning'}">
+                        ${esc(source)}
+                    </span>
+                    ${meta.map(item => `<span class="tn-narrative-chip">${esc(item)}</span>`).join('')}
+                </div>
+                <div class="tn-narrative-body">${renderNarrativeText(message)}</div>
+                <div class="tn-note tn-note-info">
+                    Identifikasi aroma spesifik memerlukan bukti tambahan,
+                    seperti hasil panelis atau analisis senyawa volatil.
+                </div>
+                ${renderReferences(narration, message)}
+            </div>
+        `;
     }
 
     function render(payload) {
-        var ex = payload.explanation || {};
-        var methods = ex.methods || {};
-        var errors = ex.errors || {};
+        const ex = payload.explanation || {};
 
-        var errorHtml = '';
-        if (Object.keys(errors).length) {
-            errorHtml = '<div class="tn-note tn-note-warn" style="margin-bottom:14px"><strong>Sebagian metode XAI gagal:</strong><ul class="tn-limits">' +
-                Object.keys(errors).map(function (k) { return '<li>' + esc(k) + ': ' + esc(errors[k]) + '</li>'; }).join('') +
-                '</ul></div>';
-        }
-
-        var html = '';
-
-        html += '<div class="tn-card"><h2>Hasil Prediksi &mdash; ' + esc(ex.prediction.sample_id) + '</h2>' +
-            '<p class="tn-sub">' + esc(ex.prediction.target || '') + '</p>' +
-            renderPrediction(ex.prediction) + '</div>';
-
-        html += '<div class="tn-card"><h2>Narasi Aroma (Gemini)</h2>' +
-            '<p class="tn-sub">Deskripsi dibatasi leksikon aroma dan diverifikasi terhadap sensor pendukung.</p>' +
-            renderNarration(payload.narration) + '</div>';
-
-        html += '<div class="tn-card"><h2>Penjelasan XAI</h2>' +
-            '<p class="tn-sub">Empat sudut pandang. Tab LIME adalah default karena paling mudah dipahami pengguna.</p>' +
-            errorHtml +
-            '<div class="tn-tabs">' +
-            '<button class="tn-tab active" data-tab="lime">LIME</button>' +
-            '<button class="tn-tab" data-tab="breakdown">Break Down</button>' +
-            '<button class="tn-tab" data-tab="shap">SHAP</button>' +
-            '<button class="tn-tab" data-tab="global_importance">Penting Global</button>' +
-            '<button class="tn-tab" data-tab="sensors">Zona Sensor</button>' +
-            '</div><div id="tab-body"></div></div>';
-
-        html += '<div class="tn-card"><h2>Visualisasi</h2><p class="tn-sub">Radar sensor, dekomposisi, dan importance.</p>' +
-            renderPlots(ex.plots) +
-            '<div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">' +
-            '<div><div class="tn-label">Sebaran PCA</div><img class="tn-img" loading="lazy" src="' + TNOSE.plots.pca + '"></div>' +
-            '<div><div class="tn-label">Profil klaster</div><img class="tn-img" loading="lazy" src="' + TNOSE.plots.profile + '"></div>' +
-            '</div></div>';
-
-        result.innerHTML = html;
-
-        var body = document.getElementById('tab-body');
-        function showTab(key) {
-            if (key === 'sensors') { body.innerHTML = renderBands(ex.prediction.sensor_description); return; }
-            var m = methods[key];
-            if (!m) { body.innerHTML = '<p class="tn-sub">Metode tidak tersedia.</p>'; return; }
-            body.innerHTML = '<p class="tn-sub">' + esc(m.explanation || '') + '</p>' +
-                renderFeatures(m.features, key === 'lime');
-        }
-        showTab('lime');
-
-        Array.prototype.forEach.call(result.querySelectorAll('.tn-tab'), function (btn) {
-            btn.addEventListener('click', function () {
-                Array.prototype.forEach.call(result.querySelectorAll('.tn-tab'), function (b) {
-                    b.classList.remove('active');
-                });
-                btn.classList.add('active');
-                showTab(btn.dataset.tab);
-            });
-        });
+        result.innerHTML =
+            renderPrediction(ex) +
+            renderSHAP(ex) +
+            renderNarration(payload.narration);
     }
 
-    function analyze(sampleId) {
-        current = sampleId;
-        result.innerHTML = '<div class="tn-card"><div class="tn-empty"><span class="tn-spinner"></span>' +
-            'Menghitung penjelasan XAI untuk ' + esc(sampleId) + '...</div></div>';
+    let latestRequest = 0;
 
-        post(TNOSE.analyzeUrl, { sample_id: sampleId, top: 8 })
-            .then(function (payload) {
-                if (payload.status !== 'success') {
-                    result.innerHTML = '<div class="tn-card"><h2>Gagal</h2><p class="tn-sub">' +
-                        esc(payload.reply || 'Kesalahan tidak diketahui') + '</p></div>';
-                    return;
-                }
-                render(payload);
-            })
-            .catch(function (e) {
-                result.innerHTML = '<div class="tn-card"><h2>Gagal menghubungi server</h2><p class="tn-sub">' +
-                    esc(e.message) + '</p></div>';
+    async function analyze(sampleId) {
+        const requestId = ++latestRequest;
+        result.innerHTML = `
+            <div class="tn-card">
+                <div class="tn-empty">
+                    <span class="tn-spinner"></span>
+                    Menganalisis sampel ${esc(sampleId)}...
+                </div>
+            </div>
+        `;
+
+        try {
+            const response = await fetch(TNOSE.analyzeUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': TNOSE.csrf
+                },
+                body: JSON.stringify({
+                    sample_id: sampleId,
+                    top: 10
+                })
             });
+
+            const payload = await response.json();
+            if (requestId !== latestRequest) return;
+
+            if (!response.ok || payload.status !== 'success') {
+                throw new Error(
+                    payload.reply || 'Analisis gagal.'
+                );
+            }
+
+            render(payload);
+
+        } catch (error) {
+            if (requestId !== latestRequest) return;
+            result.innerHTML = `
+                <div class="tn-card">
+                    <h2>Analisis Gagal</h2>
+                    <p class="tn-sub">
+                        ${esc(error.message)}
+                    </p>
+                </div>
+            `;
+            console.error('T-Nose error:', error);
+        }
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
-        var list = result && document.querySelectorAll('.tn-sample');
-        if (!list || !list.length) { return; }
+    document.addEventListener('DOMContentLoaded', () => {
+        const samples = document.querySelectorAll('.tn-sample');
 
-        Array.prototype.forEach.call(list, function (el) {
-            el.addEventListener('click', function () {
-                Array.prototype.forEach.call(list, function (b) { b.classList.remove('active'); });
-                el.classList.add('active');
-                analyze(el.dataset.sample);
+        samples.forEach(element => {
+            element.addEventListener('click', () => {
+                samples.forEach(item =>
+                    item.classList.remove('active')
+                );
+
+                element.classList.add('active');
+                analyze(element.dataset.sample);
             });
         });
 
-        // Muat sampel pertama supaya halaman tidak kosong.
-        list[0].classList.add('active');
-        analyze(list[0].dataset.sample);
+        if (samples.length) {
+            samples[0].classList.add('active');
+            analyze(samples[0].dataset.sample);
+        }
     });
 })();

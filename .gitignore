@@ -22,3 +22,31 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+# Python Virtual Environment
+.venv/
+venv/
+env/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# Node.js
+node_modules/
+
+# Build
+dist/
+build/
+
+# Logs
+*.log
+
+# Python Notebook
+.ipynb_checkpoints/

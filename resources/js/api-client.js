@@ -2,7 +2,6 @@
  * OpenCode API Client
  * Handles all API communication for the chatbot UI
  */
-
 class OpenCodeApiClient {
   constructor(baseUrl = '/api') {
     this.baseUrl = baseUrl;
@@ -55,19 +54,28 @@ class OpenCodeApiClient {
    * Example: api.v2('GET', '/config') maps to GET /api/config on OpenCode.
    */
   async v2(method, path, { query = {}, body = null } = {}) {
-    const url = new URL(`${this.baseUrl}/v2/${String(path).replace(/^\/+/, '')}`, window.location.origin);
+    const cleanPath = String(path).replace(/^\/+/, '');
+    const url = new URL(`${this.baseUrl}/v2/${cleanPath}`, window.location.origin);
+
     Object.entries(query).forEach(([key, value]) => {
-      if (value !== undefined && value !== null) url.searchParams.set(key, value);
+      if (value !== undefined && value !== null) {
+        url.searchParams.set(key, value);
+      }
     });
 
     const response = await fetch(url, {
       method,
-      headers: { 'Accept': 'application/json', ...(body !== null ? { 'Content-Type': 'application/json' } : {}) },
+      headers: {
+        'Accept': 'application/json',
+        ...(body !== null ? { 'Content-Type': 'application/json' } : {}),
+      },
       body: body !== null ? JSON.stringify(body) : undefined,
     });
 
     const contentType = response.headers.get('content-type') || '';
-    const result = contentType.includes('application/json') ? await response.json() : await response.text();
+    const result = contentType.includes('application/json')
+      ? await response.json()
+      : await response.text();
 
     if (!response.ok) {
       throw new Error(result?.message || `HTTP ${response.status}`);
@@ -160,7 +168,7 @@ class OpenCodeApiClient {
   async sendMessage(sessionId, message, options = {}) {
     const result = await this.request('POST', `/sessions/${sessionId}/message`, {
       message,
-      ...options
+      ...options,
     });
     return result.data;
   }
@@ -178,7 +186,7 @@ class OpenCodeApiClient {
   async activateSkill(sessionId, skill, params = {}) {
     const result = await this.request('POST', `/sessions/${sessionId}/skill`, {
       skill,
-      ...params
+      ...params,
     });
     return result.data;
   }
@@ -188,7 +196,7 @@ class OpenCodeApiClient {
   async generate(prompt, options = {}) {
     const result = await this.request('POST', '/generate', {
       prompt,
-      ...options
+      ...options,
     });
     return result.data;
   }
@@ -243,11 +251,13 @@ class OpenCodeApiClient {
   // ==================== Filesystem ====================
 
   async readFile(path) {
-    const url = new URL(this.baseUrl + '/fs/read', window.location.origin);
+    const url = new URL(`${this.baseUrl}/fs/read`, window.location.origin);
     url.searchParams.append('path', path);
-    return fetch(url, {
-      headers: { 'Accept': 'application/json' }
-    }).then(r => r.json());
+
+    const response = await fetch(url, {
+      headers: { 'Accept': 'application/json' },
+    });
+    return response.json();
   }
 
   async listDirectory(path = '') {
@@ -275,7 +285,7 @@ class OpenCodeApiClient {
   async connectIntegrationWithKey(integrationId, key, data = {}) {
     const result = await this.request('POST', `/integrations/${integrationId}/connect-key`, {
       key,
-      ...data
+      ...data,
     });
     return result.data;
   }
@@ -307,12 +317,18 @@ class OpenCodeApiClient {
   }
 
   async readDatabaseResource(uri, limit = 50, offset = 0) {
-    const result = await this.request('GET', `/mcp/database/resource/${encodeURIComponent(uri)}?limit=${limit}&offset=${offset}`);
+    const result = await this.request(
+      'GET',
+      `/mcp/database/resource/${encodeURIComponent(uri)}?limit=${limit}&offset=${offset}`
+    );
     return result.data;
   }
 
   async searchDatabase(query, limit = 20) {
-    const result = await this.request('GET', `/mcp/database/search?q=${encodeURIComponent(query)}&limit=${limit}`);
+    const result = await this.request(
+      'GET',
+      `/mcp/database/search?q=${encodeURIComponent(query)}&limit=${limit}`
+    );
     return result.data;
   }
 

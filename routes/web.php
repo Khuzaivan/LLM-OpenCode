@@ -12,20 +12,20 @@ Route::get('/', [ChatController::class, 'index']);
 Route::post('/chat/send', [ChatController::class, 'sendMessage'])
 	->name('chat.send');
 
-Route::get('/opencode', [OpenCodeController::class, 'index'])
-	->name('opencode.index');
+// // Route::get('/opencode', [OpenCodeController::class, 'index'])
+// // 	->name('opencode.index');
 
-Route::post('/session', [OpenCodeController::class, 'createSession'])
-	->name('opencode.session.create');
+// Route::post('/session', [OpenCodeController::class, 'createSession'])
+// 	->name('opencode.session.create');
 
-Route::post('/session/{sessionId}/message', [OpenCodeController::class, 'sendMessage'])
-	->name('opencode.message');
+// Route::post('/session/{sessionId}/message', [OpenCodeController::class, 'sendMessage'])
+// 	->name('opencode.message');
 
-Route::get('/session/{sessionId}/messages', [OpenCodeController::class, 'messages'])
-	->name('opencode.messages');
+// Route::get('/session/{sessionId}/messages', [OpenCodeController::class, 'messages'])
+// 	->name('opencode.messages');
 
-Route::delete('/session/{sessionId}', [OpenCodeController::class, 'deleteSession'])
-	->name('opencode.session.delete');
+// Route::delete('/session/{sessionId}', [OpenCodeController::class, 'deleteSession'])
+// 	->name('opencode.session.delete');
 
 Route::get('/api-dashboard', [ApiDashboardController::class, 'index'])
 	->name('api.dashboard');

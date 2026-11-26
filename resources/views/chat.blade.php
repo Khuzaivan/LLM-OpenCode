@@ -545,6 +545,33 @@
                           : 'background-color: var(--surface); border-color: var(--border); border-bottom-left-radius: 4px;'"
                        x-html="renderMarkdown(message.content)">
                   </div>
+
+                   <!-- RAG references: only assistant messages with successful retrieval -->
+                   <template x-if="message.role === 'assistant' && message.rag?.status === 'ok' && Array.isArray(message.rag?.references) && message.rag.references.length">
+                     <details class="mt-2 rounded-xl border px-3 py-2 text-xs" style="background-color: var(--surface); border-color: var(--border)">
+                       <summary class="cursor-pointer select-none font-bold" style="color: var(--sub)">
+                         Sumber Referensi RAG (<span x-text="message.rag.references.length"></span>)
+                       </summary>
+                       <div class="mt-3 space-y-2">
+                         <template x-for="(ref, refIndex) in message.rag.references" :key="ref.ref || refIndex">
+                           <div class="rounded-lg border p-3" style="border-color: var(--border); background-color: var(--muted)">
+                             <div class="flex items-start gap-2">
+                               <span class="px-1.5 py-0.5 rounded font-bold flex-shrink-0" style="background-color: rgba(var(--accent), 0.14); color: rgb(var(--accent))" x-text="ref.ref || ('R' + (refIndex + 1))"></span>
+                               <div class="min-w-0 flex-1">
+                                 <p class="font-semibold break-words" style="color: var(--text)" x-text="ref.document_name || 'Dokumen tidak diketahui'"></p>
+                                 <p class="mt-1 break-words" style="color: var(--sub)" x-text="ref.topic || 'Tanpa topik'"></p>
+                                 <p class="mt-1" style="color: var(--faint)">
+                                   <span x-show="ref.chunk_index !== undefined && ref.chunk_index !== null">Chunk <span x-text="ref.chunk_index"></span></span>
+                                   <span x-show="Number.isFinite(Number(ref.score))"> · Similarity <span x-text="Number(ref.score).toFixed(3)"></span></span>
+                                 </p>
+                               </div>
+                             </div>
+                           </div>
+                         </template>
+                         <p class="leading-relaxed" style="color: var(--faint)">Similarity adalah skor kemiripan pencarian, bukan tingkat kepastian ilmiah.</p>
+                       </div>
+                     </details>
+                   </template>
                 </div>
 
                 <!-- User Avatar -->
@@ -1001,7 +1028,8 @@
             ...x, 
             messages: [...x.messages, { 
               role: 'assistant', 
-              content, 
+              content,
+              rag: r?.rag ?? null,
               timestamp: new Date().toISOString() 
             }] 
           } : x);

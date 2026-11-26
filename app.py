@@ -1,220 +1,352 @@
-import os
+r"""Indexing referensi T-Nose ke MySQL (pengembangan dari app.py lama).
+
+Default = PREVIEW / READ-ONLY. INSERT hanya jika menggunakan --apply.
+Tidak menghapus, menimpa, atau menghitung ulang dokumen yang sudah diindeks.
+
+Contoh (PowerShell, dari root Project LLM):
+  .\services\tnose-xai\.venv\Scripts\python.exe app.py
+  .\services\tnose-xai\.venv\Scripts\python.exe app.py --apply
+
+Dependensi: pypdf, langchain-text-splitters, sentence-transformers,
+mysql-connector-python (dan dependensinya).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
 import json
-from pypdf import PdfReader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from sentence_transformers import SentenceTransformer
+import os
+from pathlib import Path
+from typing import Any
+
 import mysql.connector
+from pypdf import PdfReader
 
-# ==========================================
-# 1. LOAD MODEL EMBEDDING LOKAL (HUGGING FACE)
-# ==========================================
-print("Loading model embedding lokal (paraphrase-multilingual-MiniLM-L12-v2)...")
-model = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')
+EMBEDDING_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"
+DEFAULT_KNOWLEDGE_DIR = Path(r"D:\Telyu\Magang\Knowledge\RAG")
+DEFAULT_TAXONOMY = Path("services") / "tnose-xai" / "wheel_taxonomy.json"
+CHUNK_SIZE = 1000
+CHUNK_OVERLAP = 200
 
-# ==========================================
-# 2. KONFIGURASI DATABASE MARIADB / MYSQL
-# ==========================================
-db_config = {
-    'host': 'localhost',
-    'user': 'root',
-    'password': '',  # Sesuaikan dengan password MariaDB/XAMPP Anda jika ada
-    'database': 'mcp_demo_db',
-    'port': 3306
-}
 
-def get_embedding(text):
-    """Mengubah teks menjadi vector embedding berbasis model lokal."""
-    text = text.replace("\n", " ")
-    embedding = model.encode(text)
-    return embedding.tolist()
+def db_settings() -> dict[str, Any]:
+    """Sama dengan DB lama, tetapi bisa dioverride lewat environment."""
+    return {
+        "host": os.environ.get("RAG_DB_HOST", "localhost"),
+        "user": os.environ.get("RAG_DB_USER", "root"),
+        "password": os.environ.get("RAG_DB_PASSWORD", ""),
+        "database": os.environ.get("RAG_DB_NAME", "mcp_demo_db"),
+        "port": int(os.environ.get("RAG_DB_PORT", "3306")),
+        "connection_timeout": 10,
+    }
 
-def extract_text_from_pdf(pdf_path):
-    """Mengekstrak teks dari setiap halaman PDF."""
-    reader = PdfReader(pdf_path)
-    full_text = ""
-    for page_num, page in enumerate(reader.pages):
-        text = page.extract_text()
-        if text:
-            full_text += f"\n--- Page {page_num + 1} ---\n" + text
-    return full_text
 
-# ==========================================
-# 3. FUNGSI PEMROSESAN FILE PDF
-# ==========================================
-def process_pdf_to_mariadb(pdf_path, topic="General"):
-    doc_name = os.path.basename(pdf_path)
-    if not os.path.exists(pdf_path):
-        print(f"\n[SKIP] File PDF '{pdf_path}' tidak ditemukan di folder!")
-        return
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
-    print(f"\n==========================================")
-    print(f"Mengurai PDF: {doc_name} (Topik: {topic})...")
-    
-    conn = mysql.connector.connect(**db_config)
-    cursor = conn.cursor()
-    
+
+def topic_for_pdf(filename: str) -> str:
+    name = filename.casefold()
+    overrides = {
+        "dataset_enose_3.pdf": "Klasifikasi Aroma E-Nose",
+        "dataset_enose_gambung2.pdf": "Identification of Gambung Green Tea",
+        "dataset_gambung.pdf": "E-Nose Green Tea Aroma",
+    }
+    if name in overrides:
+        return overrides[name]
+    if "cross sensitivity" in name or "cross-sensitivity" in name:
+        return "Cross-Sensitivity Sensor MOS"
+    if "gc-ms" in name or "volatile" in name:
+        return "Senyawa Volatil Teh dan GC-MS"
+    if "tea-tasting-wheel" in name or "tasting wheel" in name:
+        return "Tea Tasting Wheel"
+    if name.startswith("mq") or "mq_" in name:
+        return "Referensi Sensor MQ"
+    return "Referensi E-Nose dan Teh"
+
+
+def extract_text_from_pdf(path: Path) -> tuple[str, int, int]:
+    """Mempertahankan format penanda halaman dari app.py lama."""
+    reader = PdfReader(str(path))
+    sections: list[str] = []
+    readable_pages = 0
+    for i, page in enumerate(reader.pages, start=1):
+        try:
+            text = page.extract_text() or ""
+        except Exception as exc:
+            print(f"    [WARN] Halaman {i} gagal dibaca: {exc}")
+            continue
+        if text.strip():
+            sections.append(f"--- Page {i} ---\n{text}")
+            readable_pages += 1
+    return "\n\n".join(sections), len(reader.pages), readable_pages
+
+
+def split_text(text: str) -> list[str]:
+    from langchain_text_splitters import RecursiveCharacterTextSplitter
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=CHUNK_SIZE,
+        chunk_overlap=CHUNK_OVERLAP,
+    )
+    return [chunk for chunk in splitter.split_text(text) if chunk.strip()]
+
+
+
+def taxonomy_chunks(path: Path) -> list[str]:
+    """
+    Membuat chunk RAG dari Tea Aroma Wheel versi bersih.
+
+    Hanya memproses:
+    - Kategori aroma
+    - Subkategori aroma
+    - Deskriptor aroma
+
+    Tidak membuat hubungan sensor, VOC,
+    atau profil aroma sampel.
+    """
+
+    data = json.loads(path.read_text(encoding="utf-8"))
+
+    chunks = []
+
+    categories = {
+        item["id"]: item["label"]
+        for item in data.get("categories", [])
+    }
+
+    subcategories = {
+        item["id"]: item
+        for item in data.get("subcategories", [])
+    }
+
+    # Kategori utama
+    for category in data.get("categories", []):
+        chunks.append(
+            f"Tea Aroma Wheel | Kategori aroma: "
+            f"{category['label']}."
+        )
+
+    # Subkategori
+    for subcategory in data.get("subcategories", []):
+        category_name = categories.get(
+            subcategory.get("category"),
+            "Tidak diketahui"
+        )
+
+        chunks.append(
+            f"Tea Aroma Wheel | "
+            f"Subkategori: {subcategory['label']}. "
+            f"Kategori utama: {category_name}."
+        )
+
+    # Deskriptor
+    for descriptor in data.get("descriptors", []):
+        category_name = categories.get(
+            descriptor.get("category"),
+            "Tidak diketahui"
+        )
+
+        subcategory = subcategories.get(
+            descriptor.get("subcategory"),
+            {}
+        )
+
+        subcategory_name = subcategory.get(
+            "label",
+            "Tidak diketahui"
+        )
+
+        chunks.append(
+            f"Tea Aroma Wheel | "
+            f"Deskriptor aroma: {descriptor['label']}. "
+            f"Subkategori: {subcategory_name}. "
+            f"Kategori utama: {category_name}. "
+            f"Informasi ini hanya taksonomi aroma, "
+            f"bukan hasil deteksi sensor atau "
+            f"identifikasi senyawa kimia."
+        )
+
+    return [chunk for chunk in chunks if chunk.strip()]
+
+
+
+def indexed_names(conn: Any) -> set[str]:
+    cur = conn.cursor()
     try:
-        raw_text = extract_text_from_pdf(pdf_path)
-        if not raw_text.strip():
-            print(f"[WARN] File PDF '{doc_name}' tidak memiliki teks terbaca (kosong/gambar).")
+        cur.execute("SELECT DISTINCT document_name FROM documents")
+        return {str(name).casefold() for (name,) in cur.fetchall()}
+    finally:
+        cur.close()
+
+
+def table_exists(conn: Any, name: str) -> bool:
+    cur = conn.cursor()
+    try:
+        cur.execute("SHOW TABLES LIKE %s", (name,))
+        return cur.fetchone() is not None
+    finally:
+        cur.close()
+
+
+def write_document(
+    conn: Any, name: str, topic: str, chunks: list[str], model: Any,
+    write_log: bool,
+) -> None:
+    """Satu dokumen = satu transaksi. Jika gagal, chunk dokumen dibatalkan."""
+    cur = conn.cursor()
+    try:
+        # Periksa lagi, agar file yang sama tidak langsung dimasukkan ulang.
+        cur.execute("SELECT COUNT(*) FROM documents WHERE document_name = %s", (name,))
+        if cur.fetchone()[0]:
+            print(f"  [SKIP] '{name}' sudah ada di MySQL.")
+            return
+        sql = (
+            "INSERT INTO documents "
+            "(document_name, topic, chunk_index, chunk_content, embedding) "
+            "VALUES (%s, %s, %s, %s, %s)"
+        )
+        for idx, chunk in enumerate(chunks):
+            vector = model.encode(chunk.replace("\n", " ")).tolist()
+            cur.execute(sql, (name, topic, idx, chunk, json.dumps(vector)))
+        if write_log:
+            cur.execute(
+                "INSERT INTO knowledge_logs (document_name, status, total_chunks) "
+                "VALUES (%s, %s, %s)",
+                (name, "SUCCESS", len(chunks)),
+            )
+        conn.commit()
+        print(f"  [SUKSES] {name}: {len(chunks)} chunk masuk MySQL.")
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Indexer RAG PDF/JSON T-Nose")
+    parser.add_argument("--apply", action="store_true", help="Benar-benar INSERT ke MySQL")
+    parser.add_argument(
+        "--knowledge-dir", type=Path, default=DEFAULT_KNOWLEDGE_DIR,
+        help="Folder PDF referensi",
+    )
+    parser.add_argument(
+        "--taxonomy", type=Path, default=DEFAULT_TAXONOMY,
+        help="Path JSON taksonomi; akan dilewati jika tidak ada",
+    )
+    args = parser.parse_args()
+
+    mode = "APPLY (INSERT)" if args.apply else "PREVIEW (READ-ONLY)"
+    print(f"\n=== RAG Knowledge Indexer | {mode} ===")
+    print(f"Folder Knowledge: {args.knowledge_dir}")
+    if not args.knowledge_dir.is_dir():
+        raise SystemExit(f"[ERROR] Folder tidak ditemukan: {args.knowledge_dir}")
+
+    conn = mysql.connector.connect(**db_settings())
+    try:
+        existing = indexed_names(conn)
+        cur = conn.cursor()
+        cur.execute("SELECT COUNT(*) FROM documents")
+        count_before = cur.fetchone()[0]
+        cur.close()
+        print(f"MySQL: {len(existing)} nama dokumen, {count_before} chunk existing.")
+        write_log = table_exists(conn, "knowledge_logs")
+        if not write_log:
+            print("[WARN] knowledge_logs tidak ada: indexing tetap berjalan tanpa log.")
+
+        pdf_files = sorted(args.knowledge_dir.glob("*.pdf"), key=lambda x: x.name.casefold())
+        # Prioritaskan file yang sudah tersimpan untuk menentukan hash yang perlu dilewati.
+        pdf_files.sort(key=lambda x: (x.name.casefold() not in existing, x.name.casefold()))
+        if not pdf_files:
+            print("[WARN] Tidak ada PDF di folder Knowledge.")
+
+        seen_hash: dict[str, str] = {}
+        candidates: list[tuple[str, str, list[str]]] = []
+        pending_names: set[str] = set()
+        total_chunks = 0
+        skips = 0
+        for path in pdf_files:
+            try:
+                digest = sha256_file(path)
+                if digest in seen_hash:
+                    print(f"[SKIP DUPLIKAT SHA256] {path.name} == {seen_hash[digest]}")
+                    skips += 1
+                    continue
+                seen_hash[digest] = path.name
+                if path.name.casefold() in existing:
+                    print(f"[SKIP SUDAH DI MYSQL] {path.name}")
+                    skips += 1
+                    continue
+                if path.name.casefold() in pending_names:
+                    print(f"[SKIP NAMA GANDA] {path.name}")
+                    skips += 1
+                    continue
+                text, page_count, readable = extract_text_from_pdf(path)
+                if not text.strip():
+                    print(f"[SKIP TANPA TEKS] {path.name} ({page_count} halaman)")
+                    skips += 1
+                    continue
+                chunks = split_text(text)
+                if not chunks:
+                    print(f"[SKIP TANPA CHUNK] {path.name}")
+                    skips += 1
+                    continue
+                topic = topic_for_pdf(path.name)
+                candidates.append((path.name, topic, chunks))
+                pending_names.add(path.name.casefold())
+                total_chunks += len(chunks)
+                print(f"[BARU] {path.name} | {readable}/{page_count} halaman terbaca | {len(chunks)} chunk | {topic}")
+            except Exception as exc:
+                print(f"[ERROR FILE] {path.name}: {exc}")
+
+        taxonomy = args.taxonomy
+        if taxonomy.is_file():
+            if taxonomy.name.casefold() in existing or taxonomy.name.casefold() in pending_names:
+                print(f"[SKIP JSON SUDAH DI MYSQL] {taxonomy.name}")
+            else:
+                try:
+                    chunks = taxonomy_chunks(taxonomy)
+                    if chunks:
+                        candidates.append((taxonomy.name, "Tea Tasting Wheel Taxonomy", chunks))
+                        total_chunks += len(chunks)
+                        print(f"[BARU JSON] {taxonomy.name} | {len(chunks)} chunk")
+                except Exception as exc:
+                    print(f"[ERROR JSON] {taxonomy.name}: {exc}")
+        else:
+            print(f"[INFO] JSON taksonomi tidak ditemukan, dilewati: {taxonomy}")
+
+        print(f"\nRINGKASAN: {len(candidates)} dokumen baru, {total_chunks} chunk baru, "
+              f"{skips} PDF dilewati.")
+        print("CATATAN: SHA256 mendeteksi PDF identik secara byte. Versi PDF berbeda "
+              "dengan isi serupa masih mungkin terindeks dua kali.")
+        if not args.apply:
+            print("[PREVIEW SELESAI] Database BELUM berubah. Jalankan --apply hanya setelah hasil dicek.")
             return
 
-        text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-        chunks = text_splitter.split_text(raw_text)
-        print(f"Total chunk: {len(chunks)}")
-        
-        doc_query = """
-            INSERT INTO documents (document_name, topic, chunk_index, chunk_content, embedding)
-            VALUES (%s, %s, %s, %s, %s)
-        """
-        
-        for idx, chunk in enumerate(chunks):
-            vector_data = get_embedding(chunk)
-            vector_json = json.dumps(vector_data)
-            cursor.execute(doc_query, (doc_name, topic, idx, chunk, vector_json))
-            
-        log_query = """
-            INSERT INTO knowledge_logs (document_name, status, total_chunks)
-            VALUES (%s, %s, %s)
-        """
-        cursor.execute(log_query, (doc_name, 'SUCCESS', len(chunks)))
-        
-        conn.commit()
-        print(f"[SUKSES] Dokumen PDF '{doc_name}' berhasil diproses ({len(chunks)} chunks).")
-
-    except Exception as e:
-        conn.rollback()
-        err_msg = str(e)
-        print(f"[ERROR] Gagal memproses PDF '{doc_name}': {err_msg}")
-        
-        log_error_query = """
-            INSERT INTO knowledge_logs (document_name, status, total_chunks, error_message)
-            VALUES (%s, %s, %s, %s)
-        """
-        cursor.execute(log_error_query, (doc_name, 'FAILED', 0, err_msg))
-        conn.commit()
-        
+        if not candidates:
+            print("[SELESAI] Tidak ada dokumen baru untuk dimasukkan.")
+            return
+        print(f"\nMemuat embedding model: {EMBEDDING_MODEL}")
+        from sentence_transformers import SentenceTransformer
+        model = SentenceTransformer(EMBEDDING_MODEL)
+        for name, topic, chunks in candidates:
+            try:
+                write_document(conn, name, topic, chunks, model, write_log)
+            except Exception as exc:
+                print(f"  [GAGAL] {name}: {exc} (transaksi dokumen dibatalkan)")
+        cur = conn.cursor()
+        cur.execute("SELECT COUNT(*) FROM documents")
+        count_after = cur.fetchone()[0]
+        cur.close()
+        print(f"\nTOTAL CHUNK: sebelum={count_before}, sesudah={count_after}, bertambah={count_after-count_before}")
     finally:
-        cursor.close()
         conn.close()
 
-# ==========================================
-# 4. FUNGSI PEMROSESAN FILE JSON TAKSONOMI & KODE TEH
-# ==========================================
-def process_json_taxonomy(json_path, topic="Tea Tasting Wheel Taxonomy"):
-    doc_name = os.path.basename(json_path)
-    if not os.path.exists(json_path):
-        print(f"\n[SKIP] File JSON '{json_path}' tidak ditemukan di folder!")
-        return
 
-    print(f"\n==========================================")
-    print(f"Mengurai JSON Taksonomi: {doc_name} (Topik: {topic})...")
-    
-    conn = mysql.connector.connect(**db_config)
-    cursor = conn.cursor()
-    
-    try:
-        with open(json_path, 'r', encoding='utf-8') as f:
-            data = json.load(f)
-            
-        chunks = []
-        
-        # A. Ringkasan Kategori
-        for cat in data.get("categories", []):
-            content = (
-                f"Kategori Aroma: {cat['label']} ({cat['label_id']}). "
-                f"Deskripsi: {cat['description']}. Sensor terkait: {', '.join(cat['typical_sensors'])}."
-            )
-            chunks.append(content)
-            
-        # B. Detail Descriptors / Aroma
-        for desc in data.get("descriptors", []):
-            sensors = ", ".join(desc.get("sensors", []))
-            vocals = ", ".join(desc.get("vocals", []))
-            content = (
-                f"Aroma Descriptor: {desc['label']}. Kategori: {desc['category']}, Subkategori: {desc['subcategory']}. "
-                f"Deteksi Sensor E-Nose: {sensors}. Senyawa Kimia VOCs: {vocals}."
-            )
-            chunks.append(content)
-
-        # C. Detail Pemetaan Sampel/Kode Teh
-        for sample in data.get("tea_samples", []):
-            code = sample["sample_code"]
-            name = sample["tea_name"]
-            ttype = sample["tea_type"]
-            origin = sample["origin"]
-            
-            p_profile = sample["aroma_profile"]
-            s_profile = sample.get("secondary_aroma_profile", {})
-            
-            content = (
-                f"Sampel Teh Kode {code}: Nama '{name}', Jenis '{ttype}', Asal '{origin}'. "
-                f"Profil Aroma Utama dari Tea Aroma Wheel: Kategori {p_profile['primary_category']} "
-                f"(Subkategori: {p_profile['subcategory']}) dengan deskriptor [{', '.join(p_profile['descriptors'])}]. "
-                f"Catatan: {p_profile['notes']}."
-            )
-            if s_profile:
-                content += (
-                    f" Profil Sekunder: Kategori {s_profile['primary_category']} "
-                    f"dengan deskriptor [{', '.join(s_profile['descriptors'])}]. Catatan: {s_profile['notes']}."
-                )
-            chunks.append(content)
-            
-        print(f"Total chunk taksonomi & sampel yang dihasilkan: {len(chunks)}")
-        
-        doc_query = """
-            INSERT INTO documents (document_name, topic, chunk_index, chunk_content, embedding)
-            VALUES (%s, %s, %s, %s, %s)
-        """
-        
-        for idx, chunk in enumerate(chunks):
-            vector_data = get_embedding(chunk)
-            vector_json = json.dumps(vector_data)
-            cursor.execute(doc_query, (doc_name, topic, idx, chunk, vector_json))
-            
-        log_query = """
-            INSERT INTO knowledge_logs (document_name, status, total_chunks)
-            VALUES (%s, %s, %s)
-        """
-        cursor.execute(log_query, (doc_name, 'SUCCESS', len(chunks)))
-        
-        conn.commit()
-        print(f"[SUKSES] JSON '{doc_name}' berhasil diproses ({len(chunks)} chunks).")
-
-    except Exception as e:
-        conn.rollback()
-        err_msg = str(e)
-        print(f"[ERROR] Gagal memproses JSON '{doc_name}': {err_msg}")
-        
-        log_error_query = """
-            INSERT INTO knowledge_logs (document_name, status, total_chunks, error_message)
-            VALUES (%s, %s, %s, %s)
-        """
-        cursor.execute(log_error_query, (doc_name, 'FAILED', 0, err_msg))
-        conn.commit()
-        
-    finally:
-        cursor.close()
-        conn.close()
-
-# ==========================================
-# 5. EKSEKUSI UTAMA
-# ==========================================
 if __name__ == "__main__":
-    # 1. Daftar seluruh file PDF beserta topik masing-masing
-    pdf_list = [
-        {"file": "dataset_enose_3.pdf", "topic": "Klasifikasi Aroma E-Nose"},
-        {"file": "dataset_enose_gambung2.pdf", "topic": "Identification of Gambung Green Tea"},
-        {"file": "dataset_gambung.pdf", "topic": "E-Nose Green Tea Aroma"}
-    ]
-    
-    # Memproses semua file PDF
-    for item in pdf_list:
-        process_pdf_to_mariadb(item["file"], topic=item["topic"])
-
-    # 2. Memproses file JSON Taksonomi & Kode Teh
-    json_path = os.path.join("services", "tnose-xai", "wheel_taxonomy.json")
-    process_json_taxonomy(json_path, topic="Tea Tasting Wheel Taxonomy")
-
-    print("\n==========================================")
-    print("PROSES SELESAI! Seluruh knowledge base PDF & JSON telah berhasil disimpan ke mcp_demo_db.")
+    main()

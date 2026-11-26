@@ -1,8 +1,8 @@
+
 /**
  * OpenCode API Client
  * Handles all API communication for the chatbot UI
  */
-
 class OpenCodeApiClient {
   constructor(baseUrl = '/api') {
     this.baseUrl = baseUrl;
@@ -21,7 +21,7 @@ class OpenCodeApiClient {
       },
     };
 
-    if (data && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
+    if (data && ['POST', 'PUT', 'PATCH'].includes(method)) {
       options.body = JSON.stringify(data);
     }
 
@@ -52,22 +52,34 @@ class OpenCodeApiClient {
 
   /**
    * Call any path from the official OpenCode V2 API through Laravel.
-   * Example: api.v2('GET', '/config') maps to GET /api/config on OpenCode.
    */
   async v2(method, path, { query = {}, body = null } = {}) {
-    const url = new URL(`${this.baseUrl}/v2/${String(path).replace(/^\/+/, '')}`, window.location.origin);
+    const url = new URL(
+      `${this.baseUrl}/v2/${path}`,
+      window.location.origin
+    );
+
     Object.entries(query).forEach(([key, value]) => {
-      if (value !== undefined && value !== null) url.searchParams.set(key, value);
+      if (value !== undefined && value !== null) {
+        url.searchParams.set(key, value);
+      }
     });
 
     const response = await fetch(url, {
       method,
-      headers: { 'Accept': 'application/json', ...(body !== null ? { 'Content-Type': 'application/json' } : {}) },
+      headers: {
+        'Accept': 'application/json',
+        ...(body !== null
+          ? { 'Content-Type': 'application/json' }
+          : {}),
+      },
       body: body !== null ? JSON.stringify(body) : undefined,
     });
 
     const contentType = response.headers.get('content-type') || '';
-    const result = contentType.includes('application/json') ? await response.json() : await response.text();
+    const result = contentType.includes('application/json')
+      ? await response.json()
+      : await response.text();
 
     if (!response.ok) {
       throw new Error(result?.message || `HTTP ${response.status}`);
@@ -141,55 +153,103 @@ class OpenCodeApiClient {
   }
 
   async renameSession(sessionId, name) {
-    const result = await this.request('POST', `/sessions/${sessionId}/rename`, { name });
+    const result = await this.request(
+      'POST',
+      `/sessions/${sessionId}/rename`,
+      { name }
+    );
     return result.data;
   }
 
   async switchAgent(sessionId, agent) {
-    const result = await this.request('POST', `/sessions/${sessionId}/switch-agent`, { agent });
+    const result = await this.request(
+      'POST',
+      `/sessions/${sessionId}/switch-agent`,
+      { agent }
+    );
     return result.data;
   }
 
   async switchModel(sessionId, model) {
-    const result = await this.request('POST', `/sessions/${sessionId}/switch-model`, { model });
+    const result = await this.request(
+      'POST',
+      `/sessions/${sessionId}/switch-model`,
+      { model }
+    );
     return result.data;
   }
 
   // ==================== Chat & Messages ====================
 
   async sendMessage(sessionId, message, options = {}) {
-    const result = await this.request('POST', `/sessions/${sessionId}/message`, {
-      message,
-      ...options
-    });
-    return result.data;
+    const result = await this.request(
+      'POST',
+      `/sessions/${sessionId}/message`,
+      {
+        message,
+        ...options
+      }
+    );
+
+    // Jawaban AI berada di result.data.
+    // Referensi RAG berada di result.rag.
+    const data = result?.data;
+    const rag = result?.rag ?? data?.rag ?? null;
+
+    if (data && typeof data === 'object' && !Array.isArray(data)) {
+      return {
+        ...data,
+        rag
+      };
+    }
+
+    return {
+      content: typeof data === 'string' ? data : '',
+      rag
+    };
   }
 
   async runCommand(sessionId, command) {
-    const result = await this.request('POST', `/sessions/${sessionId}/command`, { command });
+    const result = await this.request(
+      'POST',
+      `/sessions/${sessionId}/command`,
+      { command }
+    );
     return result.data;
   }
 
   async runShellCommand(sessionId, command) {
-    const result = await this.request('POST', `/sessions/${sessionId}/shell`, { command });
+    const result = await this.request(
+      'POST',
+      `/sessions/${sessionId}/shell`,
+      { command }
+    );
     return result.data;
   }
 
   async activateSkill(sessionId, skill, params = {}) {
-    const result = await this.request('POST', `/sessions/${sessionId}/skill`, {
-      skill,
-      ...params
-    });
+    const result = await this.request(
+      'POST',
+      `/sessions/${sessionId}/skill`,
+      {
+        skill,
+        ...params
+      }
+    );
     return result.data;
   }
 
   // ==================== Generation ====================
 
   async generate(prompt, options = {}) {
-    const result = await this.request('POST', '/generate', {
-      prompt,
-      ...options
-    });
+    const result = await this.request(
+      'POST',
+      '/generate',
+      {
+        prompt,
+        ...options
+      }
+    );
     return result.data;
   }
 
@@ -201,7 +261,10 @@ class OpenCodeApiClient {
   }
 
   async getProvider(providerId) {
-    const result = await this.request('GET', `/providers/${providerId}`);
+    const result = await this.request(
+      'GET',
+      `/providers/${providerId}`
+    );
     return result.data;
   }
 
@@ -227,12 +290,19 @@ class OpenCodeApiClient {
   }
 
   async executeShellCommand(command, workdir = '') {
-    const result = await this.request('POST', '/shell', { command, workdir });
+    const result = await this.request(
+      'POST',
+      '/shell',
+      { command, workdir }
+    );
     return result.data;
   }
 
   async getShellOutput(id) {
-    const result = await this.request('GET', `/shell/${id}/output`);
+    const result = await this.request(
+      'GET',
+      `/shell/${id}/output`
+    );
     return result.data;
   }
 
@@ -243,40 +313,65 @@ class OpenCodeApiClient {
   // ==================== Filesystem ====================
 
   async readFile(path) {
-    const url = new URL(this.baseUrl + '/fs/read', window.location.origin);
+    const url = new URL(
+      `${this.baseUrl}/fs/read`,
+      window.location.origin
+    );
+
     url.searchParams.append('path', path);
-    return fetch(url, {
-      headers: { 'Accept': 'application/json' }
-    }).then(r => r.json());
+
+    const response = await fetch(url, {
+      headers: {
+        'Accept': 'application/json'
+      }
+    });
+
+    return response.json();
   }
 
   async listDirectory(path = '') {
-    const result = await this.request('GET', `/fs/list?path=${encodeURIComponent(path)}`);
+    const result = await this.request(
+      'GET',
+      `/fs/list?path=${encodeURIComponent(path)}`
+    );
     return result.data;
   }
 
   async findFiles(pattern) {
-    const result = await this.request('GET', `/fs/find?pattern=${encodeURIComponent(pattern)}`);
+    const result = await this.request(
+      'GET',
+      `/fs/find?pattern=${encodeURIComponent(pattern)}`
+    );
     return result.data;
   }
 
   // ==================== Integrations ====================
 
   async listIntegrations() {
-    const result = await this.request('GET', '/integrations');
+    const result = await this.request(
+      'GET',
+      '/integrations'
+    );
     return result.data;
   }
 
   async getIntegration(integrationId) {
-    const result = await this.request('GET', `/integrations/${integrationId}`);
+    const result = await this.request(
+      'GET',
+      `/integrations/${integrationId}`
+    );
     return result.data;
   }
 
   async connectIntegrationWithKey(integrationId, key, data = {}) {
-    const result = await this.request('POST', `/integrations/${integrationId}/connect-key`, {
-      key,
-      ...data
-    });
+    const result = await this.request(
+      'POST',
+      `/integrations/${integrationId}/connect-key`,
+      {
+        key,
+        ...data
+      }
+    );
     return result.data;
   }
 
@@ -302,33 +397,55 @@ class OpenCodeApiClient {
   // ==================== MCP Database Bridge ====================
 
   async listDatabaseResources() {
-    const result = await this.request('GET', '/mcp/database/resources');
+    const result = await this.request(
+      'GET',
+      '/mcp/database/resources'
+    );
     return result.data;
   }
 
   async readDatabaseResource(uri, limit = 50, offset = 0) {
-    const result = await this.request('GET', `/mcp/database/resource/${encodeURIComponent(uri)}?limit=${limit}&offset=${offset}`);
+    const result = await this.request(
+      'GET',
+      `/mcp/database/resource/${encodeURIComponent(uri)}?limit=${limit}&offset=${offset}`
+    );
     return result.data;
   }
 
   async searchDatabase(query, limit = 20) {
-    const result = await this.request('GET', `/mcp/database/search?q=${encodeURIComponent(query)}&limit=${limit}`);
+    const result = await this.request(
+      'GET',
+      `/mcp/database/search?q=${encodeURIComponent(query)}&limit=${limit}`
+    );
     return result.data;
   }
 
   async getDatabaseSchema(table) {
-    const result = await this.request('GET', `/mcp/database/schema/${encodeURIComponent(table)}`);
+    const result = await this.request(
+      'GET',
+      `/mcp/database/schema/${encodeURIComponent(table)}`
+    );
     return result.data;
   }
 
   async executeDatabaseQuery(query) {
-    const result = await this.request('POST', '/mcp/database/query', { query });
+    const result = await this.request(
+      'POST',
+      '/mcp/database/query',
+      { query }
+    );
     return result.data;
   }
 
   async getDatabaseContext(query = '') {
-    const params = query ? `?q=${encodeURIComponent(query)}` : '';
-    const result = await this.request('GET', `/mcp/database/context${params}`);
+    const params = query
+      ? `?q=${encodeURIComponent(query)}`
+      : '';
+
+    const result = await this.request(
+      'GET',
+      `/mcp/database/context${params}`
+    );
     return result.data;
   }
 }

@@ -552,41 +552,41 @@ class OpenCodeController extends Controller
                 }
             }
 
-            // database-assistant stays focused on students. The legacy flag
-            // remains supported for existing API clients.
-            $useDatabaseAssistant = $agent === 'database-assistant';
-            $useDbContext = $useDatabaseAssistant || $request->boolean('include_db_context');
-
-            try {
-                $this->client->{$useDbContext ? 'connectMcpServer' : 'disconnectMcpServer'}('mysql');
-            } catch (\Exception $e) {
-                \Log::warning('MCP server gate failed: ' . $e->getMessage());
-            }
-
-            if ($useDbContext) {
-                try {
-                    $mcpContext = $this->mcpBridge->getContext($messageText);
-                    $messageText = $mcpContext . "\n\nUser Question: " . $messageText;
-                } catch (\Exception $e) {
-                    \Log::warning('MCP context injection failed: ' . $e->getMessage());
-                }
-            }
-
+            // t-nose menggunakan RAG read-only dari FastAPI, bukan MCP student demo.
+            // Jangan connect/disconnect MCP global tiap pesan: dapat memengaruhi sesi lain.
+            $ragMeta = ['status' => 'not_requested', 'references' => [], 'warnings' => []];
             if ($useTnoseAgent) {
-                $ragContext = $this->getRagContext($userPrompt);
-                if ($ragContext !== '') {
-                    $messageText = "{$ragContext}\n\nUser Question: {$messageText}";
-                }
+                $ragData = $this->getRagContext($userPrompt);
+                $ragMeta = [
+                    'status' => $ragData['status'],
+                    'references' => $ragData['references'],
+                    'warnings' => $ragData['warnings'],
+                ];
+                $messageText = $ragData['context'] . "\n\nPERTANYAAN PENGGUNA:\n" . $userPrompt;
+
+                // Nonaktifkan tools untuk request jawaban berbasis referensi.
+                // Tetap pertahankan pilihan provider/model/agent dari frontend.
+                // Keberhasilan forwarding opsi ini perlu diverifikasi di OpenCodeClient.
+                $options['tools'] = [
+                    'bash' => false, 'glob' => false, 'grep' => false,
+                    'read' => false, 'edit' => false, 'write' => false,
+                    'apply_patch' => false, 'webfetch' => false,
+                    'websearch' => false, 'task' => false, 'list' => false,
+                    'skill' => false,
+                ];
             }
 
-            $styleInstruction = "Gaya jawaban global: gunakan bahasa Indonesia yang formal, natural, dan tidak kaku. Tetap akurat, jangan mengarang fakta, dan sesuaikan tingkat detail dengan pertanyaan pengguna.";
-            if ($useDatabaseAssistant) {
-                $styleInstruction .= "\n\nUntuk data students, berikan jawaban langsung dengan tabel atau daftar yang rapi bila diperlukan. Jangan membahas RAG Teh, Sensor E-Nose, atau analisis XAI dari agent ini.";
-            }
+            $styleInstruction = 'Gunakan bahasa Indonesia yang jelas dan akurat. ' .
+                'Jangan mengarang sumber, hasil GC-MS, hubungan sensor-aroma, atau kepastian prediksi.';
             if ($useTnoseAgent) {
-                $styleInstruction .= "\n\nUntuk pertanyaan T-NOSE, gabungkan informasi resmi T-NOSE dari WebFetch dengan FastAPI RAG Knowledge Base yang diberikan. Gunakan hanya fakta dari kedua sumber tersebut, jangan mengarang nilai atau kesimpulan, dan jelaskan bila salah satu sumber tidak tersedia.";
+                $styleInstruction .= ' Rujuk hanya pada referensi RAG yang benar-benar disediakan ' .
+                    'untuk klaim dari Knowledge Base. Gunakan penanda [R1], [R2], dst ' .
+                    'sesuai identitas sumber. Bila tidak ada referensi, katakan RAG tidak tersedia. ' .
+                    'Jangan menggunakan tools, membaca file project, atau mengubah kode. ' .
+                    'Tea Aroma Wheel hanyalah taksonomi deskriptor, bukan bukti sensor/VOC. ' .
+                    'SHAP menjelaskan prediksi model, bukan intensitas aroma.';
             }
-            $messageText = "{$styleInstruction}\n\n{$messageText}";
+            $messageText = $styleInstruction . "\n\n" . $messageText;
 
             // Record this before sending. Some OpenCode releases only return
             // after generation is complete, so recording it afterwards makes
@@ -638,6 +638,7 @@ class OpenCodeController extends Controller
                         'content' => $content,
                         'message' => $assistantMessage,
                     ],
+                    'rag' => $ragMeta,
                 ]);
             }
 
@@ -1283,46 +1284,71 @@ class OpenCodeController extends Controller
         }
     }
 
-    private function getRagContext(string $prompt): string
+    /**
+     * Retrieval FastAPI: payload memakai `query`, respons memakai `results`.
+     * Tidak menjalankan operasi tulis ke MySQL.
+     */
+    private function getRagContext(string $prompt): array
     {
+        $result = ['status' => 'unavailable', 'references' => [], 'warnings' => [], 'context' => ''];
         try {
-            $url = rtrim(env('TNOSE_XAI_URL', 'http://127.0.0.1:8001'), '/');
-            $response = Http::acceptJson()
-                ->timeout((int) env('TNOSE_XAI_TIMEOUT', 120))
-                ->post("{$url}/api/rag-search", ['prompt' => $prompt]);
+            $url = rtrim((string) config('services.tnose_xai.url', env('TNOSE_XAI_URL', 'http://127.0.0.1:5007')), '/');
+            $needsWheel = (bool) preg_match('/(jasmine|floral|fruity|aroma wheel|tea aroma wheel|roda aroma|subkategori|kategori aroma)/i', $prompt);
+            $topics = $needsWheel ? ['Tea Tasting Wheel Taxonomy'] : null;
+            $body = ['query' => mb_substr(trim($prompt), 0, 2000), 'top_k' => 4];
+            if ($topics !== null) {
+                $body['topics'] = $topics;
+            }
 
+            $response = Http::acceptJson()->asJson()->timeout(25)
+                ->post("{$url}/api/rag-search", $body);
             if (!$response->successful()) {
-                return '';
+                throw new \RuntimeException('FastAPI HTTP ' . $response->status() . ': ' . mb_substr($response->body(), 0, 180));
+            }
+            $references = $response->json('results', []);
+            if (!is_array($references)) {
+                throw new \RuntimeException('Field results pada respons RAG tidak valid');
             }
 
-            $context = $response->json('context', []);
-            if (!is_array($context)) {
-                return '';
+            $chunks = [];
+            foreach (array_slice($references, 0, 4) as $index => $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                $content = trim((string) ($item['chunk_content'] ?? ''));
+                if ($content === '') {
+                    continue;
+                }
+                $refId = 'R' . (count($result['references']) + 1);
+                $document = (string) ($item['document_name'] ?? 'Tidak diketahui');
+                $topic = (string) ($item['topic'] ?? 'Tanpa topik');
+                $chunkIndex = (int) ($item['chunk_index'] ?? 0);
+                $score = (float) ($item['score'] ?? 0);
+                $result['references'][] = [
+                    'ref' => $refId,
+                    'document_name' => $document,
+                    'topic' => $topic,
+                    'chunk_index' => $chunkIndex,
+                    'score' => $score,
+                ];
+                $chunks[] = "[{$refId}] Dokumen: {$document} | Topik: {$topic} | Chunk: {$chunkIndex}"
+                    . "\n" . mb_substr($content, 0, 1000);
             }
+            $result['status'] = count($chunks) ? 'ok' : 'empty';
+            $result['context'] = count($chunks)
+                ? "REFERENSI RAG DARI MYSQL (kutip berdasarkan nomor, jangan mengarang):\n"
+                    . implode("\n\n", $chunks)
+                : 'REFERENSI RAG: tidak ada chunk yang berhasil ditemukan. Jangan mengaku telah membaca dokumen.';
 
-            $chunks = collect($context)
-                ->filter(fn ($item): bool => is_array($item))
-                ->map(function (array $item): string {
-                    $content = trim((string) ($item['chunk_content'] ?? ''));
-                    if ($content === '') {
-                        return '';
-                    }
-
-                    $document = trim((string) ($item['document_name'] ?? 'Dokumen tidak diketahui'));
-                    $topic = trim((string) ($item['topic'] ?? 'Tanpa topik'));
-                    $score = isset($item['score']) ? number_format((float) $item['score'], 4) : 'n/a';
-
-                    return "[Sumber: {$document} | Topik: {$topic} | Relevansi: {$score}]\n{$content}";
-                })
-                ->filter()
-                ->values();
-
-            return $chunks->isEmpty()
-                ? ''
-                : "=== FastAPI RAG Knowledge Base ===\n" . $chunks->implode("\n\n") . "\n=== End FastAPI RAG Knowledge Base ===";
-        } catch (\Throwable $exception) {
-            \Log::warning('FastAPI RAG context failed: ' . $exception->getMessage());
-            return '';
+            \Log::info('[T-Nose Chat RAG] Retrieval', [
+                'status' => $result['status'],
+                'references' => array_column($result['references'], 'document_name'),
+            ]);
+        } catch (\Throwable $e) {
+            $result['warnings'][] = 'Retrieval RAG gagal: ' . $e->getMessage();
+            $result['context'] = 'REFERENSI RAG: tidak tersedia karena kesalahan retrieval. Jangan mengarang sumber.';
+            \Log::warning('[T-Nose Chat RAG] Retrieval gagal', ['error' => $e->getMessage()]);
         }
+        return $result;
     }
 }
