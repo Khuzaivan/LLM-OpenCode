@@ -287,7 +287,7 @@ class OpenCodeController extends Controller
                         : now()->toIso8601String();
 
                     if ($role === 'user') {
-                        $content = OpenCodeClient::sanitizeUserText(OpenCodeClient::getMessageText($msg));
+                        $content = $this->displayUserPrompt(OpenCodeClient::getMessageText($msg));
                     } else {
                         $content = OpenCodeClient::getAssistantText($msg);
                     }
@@ -1307,6 +1307,32 @@ class OpenCodeController extends Controller
                 'message' => $e->getMessage(),
             ], 502);
         }
+    }
+
+    /**
+     * Hanya tampilkan pertanyaan asli user pada riwayat Chat.
+     * OpenCode menyimpan gabungan instruksi + konteks FastAPI/RAG + pertanyaan,
+     * sehingga saat halaman refresh bagian internal harus disembunyikan.
+     * Mendukung riwayat lama yang sudah terlanjur tersimpan.
+     */
+    private function displayUserPrompt(string $rawText): string
+    {
+        // Jangan mengubah pesan user biasa yang tidak diberi konteks internal.
+        $isEnriched = str_starts_with(ltrim($rawText), 'Gunakan bahasa Indonesia yang jelas dan akurat.')
+            || str_contains($rawText, 'DATA HASIL ANALISIS SENSOR DARI FASTAPI')
+            || str_contains($rawText, 'REFERENSI RAG DARI MYSQL');
+
+        if ($isEnriched && preg_match_all('/PERTANYAAN PENGGUNA:[ \t]*\r?\n/u', $rawText, $matches, PREG_OFFSET_CAPTURE)) {
+            $last = end($matches[0]);
+            $question = substr($rawText, $last[1] + strlen($last[0]));
+
+            if (trim($question) !== '') {
+                return trim(OpenCodeClient::sanitizeUserText($question));
+            }
+        }
+
+        // Fallback untuk format RAG lama atau percakapan non-t-nose.
+        return OpenCodeClient::sanitizeUserText($rawText);
     }
 
     /**
