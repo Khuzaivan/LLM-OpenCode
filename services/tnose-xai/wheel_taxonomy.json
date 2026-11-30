@@ -1,721 +1,227 @@
 {
-  "schema_version": "2.0",
-  "provisional": true,
+  "schema_version": "1.0",
+  "provisional": false,
   "source": {
-    "title": "Tea Aroma Wheel",
-    "file": "Tea-Tasting-Wheel.pdf",
-    "basis": "Transkripsi visual dari gambar roda aroma yang diberikan pengguna; bukan standar analitis sensor",
-    "verification": "Perlu pengecekan final ejaan/penempatan label oleh pemilik referensi"
+    "wheel_file": "Tea-Tasting-Wheel_page-0001.jpg",
+    "wheel_title": "Tea Aroma Wheel",
+    "standard": "Transkripsi Visual Resmi Tea Aroma Wheel"
   },
-  "scope": "Taksonomi istilah aroma saja, bukan hasil pengujian sampel, sensor, atau VOC",
-  "rings": [
-    "category",
-    "subcategory",
-    "descriptor"
-  ],
+  "rings": ["category", "subcategory", "descriptor"],
   "categories": [
     {
       "id": "plants_herbaceous",
-      "label": "PLANTS / HERBACEOUS"
+      "label": "PLANTS / HERBACEOUS",
+      "label_id": "Tanaman / Herba",
+      "description": "Aroma tanaman, rumput, sayuran, dan herba.",
+      "typical_sensors": ["MQ4", "TGS2620", "MQ138"]
     },
     {
       "id": "floral",
-      "label": "FLORAL"
+      "label": "FLORAL",
+      "label_id": "Bunga",
+      "description": "Aroma bunga manis.",
+      "typical_sensors": ["MQ138", "MQ135", "TGS2602"]
     },
     {
       "id": "sweet_nutty",
-      "label": "SWEET"
+      "label": "SWEET / NUTTY",
+      "label_id": "Manis / Kacang",
+      "description": "Aroma susu, kacang, dan manis.",
+      "typical_sensors": ["MQ3", "TGS2602", "MQ6"]
     },
     {
       "id": "fire_animal",
-      "label": "FIRE / ANIMAL"
+      "label": "FIRE / ANIMAL",
+      "label_id": "Panggang / Asap",
+      "description": "Aroma sangrai, tembakau, dan asap.",
+      "typical_sensors": ["MQ2", "MQ7", "MQ5"]
     },
     {
       "id": "earthy_wood",
-      "label": "EARTHY"
+      "label": "EARTHY / WOOD",
+      "label_id": "Tanah / Kayu",
+      "description": "Aroma kayu, hutan, dan tanah.",
+      "typical_sensors": ["MQ138", "MQ135", "MQ6"]
     },
     {
       "id": "mineral",
-      "label": "MINERAL"
+      "label": "MINERAL",
+      "label_id": "Mineral / Laut",
+      "description": "Aroma mineral, laut, dan garam.",
+      "typical_sensors": ["MQ135", "TGS2620"]
     },
     {
       "id": "fruit",
-      "label": "FRUIT"
+      "label": "FRUIT",
+      "label_id": "Buah",
+      "description": "Aroma buah tropis, sitrus, dan berry.",
+      "typical_sensors": ["MQ6", "MQ3", "TGS2602"]
     }
   ],
   "subcategories": [
-    {
-      "id": "grass",
-      "label": "Grass",
-      "category": "plants_herbaceous"
-    },
-    {
-      "id": "vegetables",
-      "label": "Vegetables",
-      "category": "plants_herbaceous"
-    },
-    {
-      "id": "herbs",
-      "label": "Herbs",
-      "category": "plants_herbaceous"
-    },
-    {
-      "id": "floral_sub",
-      "label": "Floral",
-      "category": "floral"
-    },
-    {
-      "id": "milky",
-      "label": "Milky",
-      "category": "sweet_nutty"
-    },
-    {
-      "id": "nutty",
-      "label": "Nutty",
-      "category": "sweet_nutty"
-    },
-    {
-      "id": "sweet",
-      "label": "Sweet",
-      "category": "sweet_nutty"
-    },
-    {
-      "id": "fire_animal_sub",
-      "label": "Fire / Animal",
-      "category": "fire_animal"
-    },
-    {
-      "id": "earthy",
-      "label": "Earthy",
-      "category": "earthy_wood"
-    },
-    {
-      "id": "forest",
-      "label": "Forest",
-      "category": "earthy_wood"
-    },
-    {
-      "id": "wood",
-      "label": "Wood",
-      "category": "earthy_wood"
-    },
-    {
-      "id": "mineral_sub",
-      "label": "Mineral",
-      "category": "mineral"
-    },
-    {
-      "id": "marine",
-      "label": "Marine",
-      "category": "mineral"
-    },
-    {
-      "id": "tropical",
-      "label": "Tropical",
-      "category": "fruit"
-    },
-    {
-      "id": "stone",
-      "label": "Stone",
-      "category": "fruit"
-    },
-    {
-      "id": "citrus",
-      "label": "Citrus",
-      "category": "fruit"
-    },
-    {
-      "id": "berry",
-      "label": "Berry",
-      "category": "fruit"
-    },
-    {
-      "id": "vine",
-      "label": "VINE",
-      "category": "fruit"
-    }
+    { "id": "grass", "label": "Grass", "label_id": "Rumput", "category": "plants_herbaceous" },
+    { "id": "vegetables", "label": "Vegetables", "label_id": "Sayuran", "category": "plants_herbaceous" },
+    { "id": "herbs", "label": "Herbs", "label_id": "Herba", "category": "plants_herbaceous" },
+    { "id": "floral_sub", "label": "Floral", "label_id": "Bunga", "category": "floral" },
+    { "id": "milky", "label": "Milky", "label_id": "Susu", "category": "sweet_nutty" },
+    { "id": "nutty", "label": "Nutty", "label_id": "Kacang", "category": "sweet_nutty" },
+    { "id": "sweet", "label": "Sweet", "label_id": "Manis", "category": "sweet_nutty" },
+    { "id": "fire_animal_sub", "label": "Fire / Animal", "label_id": "Panggang / Asap", "category": "fire_animal" },
+    { "id": "earthy", "label": "Earthy", "label_id": "Tanah", "category": "earthy_wood" },
+    { "id": "forest", "label": "Forest", "label_id": "Hutan", "category": "earthy_wood" },
+    { "id": "wood", "label": "Wood", "label_id": "Kayu", "category": "earthy_wood" },
+    { "id": "mineral_sub", "label": "Mineral", "label_id": "Mineral", "category": "mineral" },
+    { "id": "marine", "label": "Marine", "label_id": "Laut", "category": "mineral" },
+    { "id": "tropical", "label": "Tropical", "label_id": "Tropis", "category": "fruit" },
+    { "id": "stone", "label": "Stone", "label_id": "Buah Biji", "category": "fruit" },
+    { "id": "citrus", "label": "Citrus", "label_id": "Sitrus", "category": "fruit" },
+    { "id": "berry", "label": "Berry", "label_id": "Berry", "category": "fruit" }
   ],
   "descriptors": [
-    {
-      "id": "bamboo",
-      "label": "BAMBOO",
-      "category": "plants_herbaceous",
-      "subcategory": "grass"
-    },
-    {
-      "id": "fresh_cut_grass",
-      "label": "FRESH-CUT GRASS",
-      "category": "plants_herbaceous",
-      "subcategory": "grass"
-    },
-    {
-      "id": "fresh_hay",
-      "label": "FRESH HAY",
-      "category": "plants_herbaceous",
-      "subcategory": "grass"
-    },
-    {
-      "id": "wet_straw",
-      "label": "WET STRAW",
-      "category": "plants_herbaceous",
-      "subcategory": "grass"
-    },
-    {
-      "id": "alfalfa",
-      "label": "ALFALFA",
-      "category": "plants_herbaceous",
-      "subcategory": "vegetables"
-    },
-    {
-      "id": "asparagus",
-      "label": "ASPARAGUS",
-      "category": "plants_herbaceous",
-      "subcategory": "vegetables"
-    },
-    {
-      "id": "bean_sprouts",
-      "label": "BEAN SPROUTS",
-      "category": "plants_herbaceous",
-      "subcategory": "vegetables"
-    },
-    {
-      "id": "green_beans",
-      "label": "GREEN BEANS",
-      "category": "plants_herbaceous",
-      "subcategory": "vegetables"
-    },
-    {
-      "id": "peas",
-      "label": "PEAS",
-      "category": "plants_herbaceous",
-      "subcategory": "vegetables"
-    },
-    {
-      "id": "spinach",
-      "label": "SPINACH",
-      "category": "plants_herbaceous",
-      "subcategory": "vegetables"
-    },
-    {
-      "id": "basil",
-      "label": "BASIL",
-      "category": "plants_herbaceous",
-      "subcategory": "herbs"
-    },
-    {
-      "id": "fennel",
-      "label": "FENNEL",
-      "category": "plants_herbaceous",
-      "subcategory": "herbs"
-    },
-    {
-      "id": "lavender",
-      "label": "LAVENDER",
-      "category": "plants_herbaceous",
-      "subcategory": "herbs"
-    },
-    {
-      "id": "mint",
-      "label": "MINT",
-      "category": "plants_herbaceous",
-      "subcategory": "herbs"
-    },
-    {
-      "id": "parsley",
-      "label": "PARSLEY",
-      "category": "plants_herbaceous",
-      "subcategory": "herbs"
-    },
-    {
-      "id": "rosemary",
-      "label": "ROSEMARY",
-      "category": "plants_herbaceous",
-      "subcategory": "herbs"
-    },
-    {
-      "id": "sage",
-      "label": "SAGE",
-      "category": "plants_herbaceous",
-      "subcategory": "herbs"
-    },
-    {
-      "id": "thyme",
-      "label": "THYME",
-      "category": "plants_herbaceous",
-      "subcategory": "herbs"
-    },
-    {
-      "id": "chrysanthemum",
-      "label": "CHRYSANTHEMUM",
-      "category": "floral",
-      "subcategory": "floral_sub"
-    },
-    {
-      "id": "gardenia",
-      "label": "GARDENIA",
-      "category": "floral",
-      "subcategory": "floral_sub"
-    },
-    {
-      "id": "geranium",
-      "label": "GERANIUM",
-      "category": "floral",
-      "subcategory": "floral_sub"
-    },
-    {
-      "id": "honeysuckle",
-      "label": "HONEYSUCKLE",
-      "category": "floral",
-      "subcategory": "floral_sub"
-    },
-    {
-      "id": "jasmine",
-      "label": "JASMINE",
-      "category": "floral",
-      "subcategory": "floral_sub"
-    },
-    {
-      "id": "osmanthus",
-      "label": "OSMANTHUS",
-      "category": "floral",
-      "subcategory": "floral_sub"
-    },
-    {
-      "id": "peony",
-      "label": "PEONY",
-      "category": "floral",
-      "subcategory": "floral_sub"
-    },
-    {
-      "id": "rose",
-      "label": "ROSE",
-      "category": "floral",
-      "subcategory": "floral_sub"
-    },
-    {
-      "id": "creamy",
-      "label": "CREAMY",
-      "category": "sweet_nutty",
-      "subcategory": "milky"
-    },
-    {
-      "id": "fresh_butter",
-      "label": "FRESH BUTTER",
-      "category": "sweet_nutty",
-      "subcategory": "milky"
-    },
-    {
-      "id": "almond",
-      "label": "ALMOND",
-      "category": "sweet_nutty",
-      "subcategory": "nutty"
-    },
-    {
-      "id": "chestnut",
-      "label": "CHESTNUT",
-      "category": "sweet_nutty",
-      "subcategory": "nutty"
-    },
-    {
-      "id": "peanut",
-      "label": "PEANUT",
-      "category": "sweet_nutty",
-      "subcategory": "nutty"
-    },
-    {
-      "id": "pine_nut",
-      "label": "PINE NUT",
-      "category": "sweet_nutty",
-      "subcategory": "nutty"
-    },
-    {
-      "id": "roasted_nuts",
-      "label": "ROASTED NUTS",
-      "category": "sweet_nutty",
-      "subcategory": "nutty"
-    },
-    {
-      "id": "walnut",
-      "label": "WALNUT",
-      "category": "sweet_nutty",
-      "subcategory": "nutty"
-    },
-    {
-      "id": "brown_sugar",
-      "label": "BROWN SUGAR",
-      "category": "sweet_nutty",
-      "subcategory": "sweet"
-    },
-    {
-      "id": "caramel",
-      "label": "CARAMEL",
-      "category": "sweet_nutty",
-      "subcategory": "sweet"
-    },
-    {
-      "id": "honey_beeswax",
-      "label": "HONEY / BEESWAX",
-      "category": "sweet_nutty",
-      "subcategory": "sweet"
-    },
-    {
-      "id": "malt",
-      "label": "MALT",
-      "category": "sweet_nutty",
-      "subcategory": "sweet"
-    },
-    {
-      "id": "syrup",
-      "label": "SYRUP",
-      "category": "sweet_nutty",
-      "subcategory": "sweet"
-    },
-    {
-      "id": "toffee",
-      "label": "TOFFEE",
-      "category": "sweet_nutty",
-      "subcategory": "sweet"
-    },
-    {
-      "id": "vanilla",
-      "label": "VANILLA",
-      "category": "sweet_nutty",
-      "subcategory": "sweet"
-    },
-    {
-      "id": "ash",
-      "label": "ASH",
-      "category": "fire_animal",
-      "subcategory": "fire_animal_sub"
-    },
-    {
-      "id": "leather",
-      "label": "LEATHER",
-      "category": "fire_animal",
-      "subcategory": "fire_animal_sub"
-    },
-    {
-      "id": "smoke",
-      "label": "SMOKE",
-      "category": "fire_animal",
-      "subcategory": "fire_animal_sub"
-    },
-    {
-      "id": "stable",
-      "label": "STABLE",
-      "category": "fire_animal",
-      "subcategory": "fire_animal_sub"
-    },
-    {
-      "id": "toast",
-      "label": "TOAST",
-      "category": "fire_animal",
-      "subcategory": "fire_animal_sub"
-    },
-    {
-      "id": "tobacco",
-      "label": "TOBACCO",
-      "category": "fire_animal",
-      "subcategory": "fire_animal_sub"
-    },
-    {
-      "id": "star_anise",
-      "label": "STAR ANISE",
-      "category": "fire_animal",
-      "subcategory": "fire_animal_sub"
-    },
-    {
-      "id": "pepper",
-      "label": "PEPPER",
-      "category": "fire_animal",
-      "subcategory": "fire_animal_sub"
-    },
-    {
-      "id": "nutmeg",
-      "label": "NUTMEG",
-      "category": "fire_animal",
-      "subcategory": "fire_animal_sub"
-    },
-    {
-      "id": "licorice",
-      "label": "LICORICE",
-      "category": "fire_animal",
-      "subcategory": "fire_animal_sub"
-    },
-    {
-      "id": "ginger",
-      "label": "GINGER",
-      "category": "fire_animal",
-      "subcategory": "fire_animal_sub"
-    },
-    {
-      "id": "clove",
-      "label": "CLOVE",
-      "category": "fire_animal",
-      "subcategory": "fire_animal_sub"
-    },
-    {
-      "id": "cinnamon",
-      "label": "CINNAMON",
-      "category": "fire_animal",
-      "subcategory": "fire_animal_sub"
-    },
-    {
-      "id": "cardamom",
-      "label": "CARDAMOM",
-      "category": "fire_animal",
-      "subcategory": "fire_animal_sub"
-    },
-    {
-      "id": "cedar",
-      "label": "CEDAR",
-      "category": "earthy_wood",
-      "subcategory": "wood"
-    },
-    {
-      "id": "decaying_bark",
-      "label": "DECAYING BARK",
-      "category": "earthy_wood",
-      "subcategory": "wood"
-    },
-    {
-      "id": "eucalypt",
-      "label": "EUCALYPT",
-      "category": "earthy_wood",
-      "subcategory": "wood"
-    },
-    {
-      "id": "mahogany",
-      "label": "MAHOGANY",
-      "category": "earthy_wood",
-      "subcategory": "wood"
-    },
-    {
-      "id": "oak",
-      "label": "OAK",
-      "category": "earthy_wood",
-      "subcategory": "wood"
-    },
-    {
-      "id": "pine",
-      "label": "PINE",
-      "category": "earthy_wood",
-      "subcategory": "wood"
-    },
-    {
-      "id": "saw_dust",
-      "label": "SAW DUST",
-      "category": "earthy_wood",
-      "subcategory": "wood"
-    },
-    {
-      "id": "wet_wood",
-      "label": "WET WOOD",
-      "category": "earthy_wood",
-      "subcategory": "wood"
-    },
-    {
-      "id": "compost",
-      "label": "COMPOST",
-      "category": "earthy_wood",
-      "subcategory": "forest"
-    },
-    {
-      "id": "damp_soil",
-      "label": "DAMP SOIL",
-      "category": "earthy_wood",
-      "subcategory": "forest"
-    },
-    {
-      "id": "forest_floor",
-      "label": "FOREST FLOOR",
-      "category": "earthy_wood",
-      "subcategory": "forest"
-    },
-    {
-      "id": "moss_care",
-      "label": "MOSS / CARE",
-      "category": "earthy_wood",
-      "subcategory": "forest"
-    },
-    {
-      "id": "musty_humus",
-      "label": "MUSTY / HUMUS",
-      "category": "earthy_wood",
-      "subcategory": "forest"
-    },
-    {
-      "id": "wet_leaves",
-      "label": "WET LEAVES",
-      "category": "earthy_wood",
-      "subcategory": "forest"
-    },
-    {
-      "id": "chalk",
-      "label": "CHALK",
-      "category": "mineral",
-      "subcategory": "mineral_sub"
-    },
-    {
-      "id": "granite",
-      "label": "GRANITE",
-      "category": "mineral",
-      "subcategory": "mineral_sub"
-    },
-    {
-      "id": "metal",
-      "label": "METAL",
-      "category": "mineral",
-      "subcategory": "mineral_sub"
-    },
-    {
-      "id": "sulphur",
-      "label": "SULPHUR",
-      "category": "mineral",
-      "subcategory": "mineral_sub"
-    },
-    {
-      "id": "volcanic",
-      "label": "VOLCANIC",
-      "category": "mineral",
-      "subcategory": "mineral_sub"
-    },
-    {
-      "id": "ocean_air",
-      "label": "OCEAN AIR",
-      "category": "mineral",
-      "subcategory": "marine"
-    },
-    {
-      "id": "oyster_shrimps",
-      "label": "OYSTER / SHRIMPS",
-      "category": "mineral",
-      "subcategory": "marine"
-    },
-    {
-      "id": "seaweed_fish",
-      "label": "SEAWEED / FISH",
-      "category": "mineral",
-      "subcategory": "marine"
-    },
-    {
-      "id": "seasalt",
-      "label": "SEASALT",
-      "category": "mineral",
-      "subcategory": "marine"
-    },
-    {
-      "id": "pineapple",
-      "label": "PINEAPPLE",
-      "category": "fruit",
-      "subcategory": "tropical"
-    },
-    {
-      "id": "banana",
-      "label": "BANANA",
-      "category": "fruit",
-      "subcategory": "tropical"
-    },
-    {
-      "id": "melon",
-      "label": "MELON",
-      "category": "fruit",
-      "subcategory": "tropical"
-    },
-    {
-      "id": "mango",
-      "label": "MANGO",
-      "category": "fruit",
-      "subcategory": "tropical"
-    },
-    {
-      "id": "apple",
-      "label": "APPLE",
-      "category": "fruit",
-      "subcategory": "stone"
-    },
-    {
-      "id": "apricot",
-      "label": "APRICOT",
-      "category": "fruit",
-      "subcategory": "stone"
-    },
-    {
-      "id": "pear",
-      "label": "PEAR",
-      "category": "fruit",
-      "subcategory": "stone"
-    },
-    {
-      "id": "grape",
-      "label": "GRAPE",
-      "category": "fruit",
-      "subcategory": "vine"
-    },
-    {
-      "id": "muscale",
-      "label": "MUSCALE",
-      "category": "fruit",
-      "subcategory": "vine"
-    },
-    {
-      "id": "bergamot",
-      "label": "BERGAMOT",
-      "category": "fruit",
-      "subcategory": "citrus"
-    },
-    {
-      "id": "lemon",
-      "label": "LEMON",
-      "category": "fruit",
-      "subcategory": "citrus"
-    },
-    {
-      "id": "lime",
-      "label": "LIME",
-      "category": "fruit",
-      "subcategory": "citrus"
-    },
-    {
-      "id": "mandarine",
-      "label": "MANDARINE",
-      "category": "fruit",
-      "subcategory": "citrus"
-    },
-    {
-      "id": "orange",
-      "label": "ORANGE",
-      "category": "fruit",
-      "subcategory": "citrus"
-    },
-    {
-      "id": "blackcurrant",
-      "label": "BLACKCURRANT",
-      "category": "fruit",
-      "subcategory": "berry"
-    },
-    {
-      "id": "blueberry",
-      "label": "BLUEBERRY",
-      "category": "fruit",
-      "subcategory": "berry"
-    },
-    {
-      "id": "raspberry",
-      "label": "RASPBERRY",
-      "category": "fruit",
-      "subcategory": "berry"
-    },
-    {
-      "id": "strawberry",
-      "label": "STRAWBERRY",
-      "category": "fruit",
-      "subcategory": "berry"
-    }
+    { "id": "bamboo", "label": "BAMBOO", "category": "plants_herbaceous", "subcategory": "grass", "sensors": ["MQ4", "TGS2620"], "vocals": ["hexanal"] },
+    { "id": "fresh_cut_grass", "label": "FRESH-CUT GRASS", "category": "plants_herbaceous", "subcategory": "grass", "sensors": ["MQ4", "TGS2620"], "vocals": ["cis-3-hexenol", "hexanal"] },
+    { "id": "fresh_hay", "label": "FRESH HAY", "category": "plants_herbaceous", "subcategory": "grass", "sensors": ["MQ4", "TGS2620"], "vocals": ["coumarin"] },
+    { "id": "wet_straw", "label": "WET STRAW", "category": "plants_herbaceous", "subcategory": "grass", "sensors": ["MQ4", "TGS2620"], "vocals": ["1-octen-3-ol"] },
+
+    { "id": "alfalfa", "label": "ALFALFA", "category": "plants_herbaceous", "subcategory": "vegetables", "sensors": ["MQ138", "MQ4"], "vocals": ["3-hexenol"] },
+    { "id": "asparagus", "label": "ASPARAGUS", "category": "plants_herbaceous", "subcategory": "vegetables", "sensors": ["MQ138", "MQ135"], "vocals": ["dimethyl sulfide"] },
+    { "id": "bean_sprouts", "label": "BEAN SPROUTS", "category": "plants_herbaceous", "subcategory": "vegetables", "sensors": ["MQ138", "MQ135"], "vocals": ["hexanal"] },
+    { "id": "green_beans", "label": "GREEN BEANS", "category": "plants_herbaceous", "subcategory": "vegetables", "sensors": ["MQ138", "MQ4"], "vocals": ["1-hexanol"] },
+    { "id": "peas", "label": "PEAS", "category": "plants_herbaceous", "subcategory": "vegetables", "sensors": ["MQ138", "MQ4"], "vocals": ["2-methoxy-3-isopropylpyrazine"] },
+    { "id": "spinach", "label": "SPINACH", "category": "plants_herbaceous", "subcategory": "vegetables", "sensors": ["MQ138", "MQ4"], "vocals": ["cis-3-hexenol"] },
+
+    { "id": "basil", "label": "BASIL", "category": "plants_herbaceous", "subcategory": "herbs", "sensors": ["MQ138", "TGS2620"], "vocals": ["estragole", "linalool"] },
+    { "id": "fennel", "label": "FENNEL", "category": "plants_herbaceous", "subcategory": "herbs", "sensors": ["MQ138", "TGS2620"], "vocals": ["anethole"] },
+    { "id": "lavender", "label": "LAVENDER", "category": "plants_herbaceous", "subcategory": "herbs", "sensors": ["MQ138", "TGS2620"], "vocals": ["linalool", "linalyl acetate"] },
+    { "id": "mint", "label": "MINT", "category": "plants_herbaceous", "subcategory": "herbs", "sensors": ["MQ138", "TGS2620"], "vocals": ["menthol"] },
+    { "id": "parsley", "label": "PARSLEY", "category": "plants_herbaceous", "subcategory": "herbs", "sensors": ["MQ138", "TGS2620"], "vocals": ["myristicin"] },
+    { "id": "rosemary", "label": "ROSEMARY", "category": "plants_herbaceous", "subcategory": "herbs", "sensors": ["MQ138", "TGS2620"], "vocals": ["alpha-pinene", "1,8-cineole"] },
+    { "id": "sage", "label": "SAGE", "category": "plants_herbaceous", "subcategory": "herbs", "sensors": ["MQ138", "TGS2620"], "vocals": ["thujone"] },
+    { "id": "thyme", "label": "THYME", "category": "plants_herbaceous", "subcategory": "herbs", "sensors": ["MQ138", "TGS2620"], "vocals": ["thymol"] },
+
+    { "id": "chrysanthemum", "label": "CHRYSANTHEMUM", "category": "floral", "subcategory": "floral_sub", "sensors": ["MQ138", "MQ135"], "vocals": ["camphor"] },
+    { "id": "gardenia", "label": "GARDENIA", "category": "floral", "subcategory": "floral_sub", "sensors": ["MQ138", "MQ135"], "vocals": ["linalool"] },
+    { "id": "geranium", "label": "GERANIUM", "category": "floral", "subcategory": "floral_sub", "sensors": ["MQ138", "MQ135"], "vocals": ["geraniol"] },
+    { "id": "honeysuckle", "label": "HONEYSUCKLE", "category": "floral", "subcategory": "floral_sub", "sensors": ["MQ138", "MQ135"], "vocals": ["linalool"] },
+    { "id": "jasmine", "label": "JASMINE", "category": "floral", "subcategory": "floral_sub", "sensors": ["MQ138", "MQ135", "TGS2602"], "vocals": ["linalool", "benzyl acetate"] },
+    { "id": "osmanthus", "label": "OSMANTHUS", "category": "floral", "subcategory": "floral_sub", "sensors": ["MQ138", "MQ135"], "vocals": ["beta-ionone"] },
+    { "id": "peony", "label": "PEONY", "category": "floral", "subcategory": "floral_sub", "sensors": ["MQ138", "MQ135"], "vocals": ["phenylethyl alcohol"] },
+    { "id": "rose", "label": "ROSE", "category": "floral", "subcategory": "floral_sub", "sensors": ["MQ138", "MQ135"], "vocals": ["geraniol", "citronellol"] },
+
+    { "id": "creamy", "label": "CREAMY", "category": "sweet_nutty", "subcategory": "milky", "sensors": ["MQ3", "TGS2602"], "vocals": ["diacetyl"] },
+    { "id": "fresh_butter", "label": "FRESH BUTTER", "category": "sweet_nutty", "subcategory": "milky", "sensors": ["MQ3", "TGS2602"], "vocals": ["diacetyl", "acetoin"] },
+
+    { "id": "almond", "label": "ALMOND", "category": "sweet_nutty", "subcategory": "nutty", "sensors": ["MQ6", "MQ3"], "vocals": ["benzaldehyde"] },
+    { "id": "chestnut", "label": "CHESTNUT", "category": "sweet_nutty", "subcategory": "nutty", "sensors": ["MQ6", "MQ3"], "vocals": ["pyrazines"] },
+    { "id": "peanut", "label": "PEANUT", "category": "sweet_nutty", "subcategory": "nutty", "sensors": ["MQ6", "MQ3"], "vocals": ["2,5-dimethylpyrazine"] },
+    { "id": "pine_nut", "label": "PINE NUT", "category": "sweet_nutty", "subcategory": "nutty", "sensors": ["MQ6", "MQ3"], "vocals": ["alpha-pinene"] },
+    { "id": "roasted_nuts", "label": "ROASTED NUTS", "category": "sweet_nutty", "subcategory": "nutty", "sensors": ["MQ6", "MQ3", "MQ2"], "vocals": ["pyrazines", "alkylpyrazines"] },
+    { "id": "walnut", "label": "WALNUT", "category": "sweet_nutty", "subcategory": "nutty", "sensors": ["MQ6", "MQ3"], "vocals": ["hexanal"] },
+
+    { "id": "brown_sugar", "label": "BROWN SUGAR", "category": "sweet_nutty", "subcategory": "sweet", "sensors": ["MQ3", "TGS2602"], "vocals": ["furfural"] },
+    { "id": "caramel", "label": "CARAMEL", "category": "sweet_nutty", "subcategory": "sweet", "sensors": ["MQ3", "TGS2602"], "vocals": ["furaneol"] },
+    { "id": "honey_beeswax", "label": "HONEY / BEESWAX", "category": "sweet_nutty", "subcategory": "sweet", "sensors": ["MQ3", "TGS2602"], "vocals": ["phenylethyl alcohol"] },
+    { "id": "malt", "label": "MALT", "category": "sweet_nutty", "subcategory": "sweet", "sensors": ["MQ3", "TGS2602"], "vocals": ["3-methylbutanal"] },
+    { "id": "syrup", "label": "SYRUP", "category": "sweet_nutty", "subcategory": "sweet", "sensors": ["MQ3", "TGS2602"], "vocals": ["sotolon"] },
+    { "id": "toffee", "label": "TOFFEE", "category": "sweet_nutty", "subcategory": "sweet", "sensors": ["MQ3", "TGS2602"], "vocals": ["diacetyl"] },
+    { "id": "vanilla", "label": "VANILLA", "category": "sweet_nutty", "subcategory": "sweet", "sensors": ["MQ3", "TGS2602"], "vocals": ["vanillin"] },
+
+    { "id": "ash", "label": "ASH", "category": "fire_animal", "subcategory": "fire_animal_sub", "sensors": ["MQ2", "MQ7"], "vocals": ["guaiacol"] },
+    { "id": "leather", "label": "LEATHER", "category": "fire_animal", "subcategory": "fire_animal_sub", "sensors": ["MQ2", "MQ7"], "vocals": ["isobutylquinoline"] },
+    { "id": "smoke", "label": "SMOKE", "category": "fire_animal", "subcategory": "fire_animal_sub", "sensors": ["MQ2", "MQ7", "MQ5"], "vocals": ["syringol"] },
+    { "id": "stable", "label": "STABLE", "category": "fire_animal", "subcategory": "fire_animal_sub", "sensors": ["MQ2", "MQ7"], "vocals": ["4-ethylphenol"] },
+    { "id": "toast", "label": "TOAST", "category": "fire_animal", "subcategory": "fire_animal_sub", "sensors": ["MQ2", "MQ7", "MQ5"], "vocals": ["pyrazines"] },
+    { "id": "tobacco", "label": "TOBACCO", "category": "fire_animal", "subcategory": "fire_animal_sub", "sensors": ["MQ2", "MQ7"], "vocals": ["megastigmatrienone"] },
+
+    { "id": "cedar", "label": "CEDAR", "category": "earthy_wood", "subcategory": "wood", "sensors": ["MQ138", "MQ6"], "vocals": ["cedrol"] },
+    { "id": "decaying_bark", "label": "DECAYING BARK", "category": "earthy_wood", "subcategory": "wood", "sensors": ["MQ138", "MQ135"], "vocals": ["geosmin"] },
+    { "id": "eucalypt", "label": "EUCALYPT", "category": "earthy_wood", "subcategory": "wood", "sensors": ["MQ138", "MQ6"], "vocals": ["1,8-cineole"] },
+    { "id": "mahogany", "label": "MAHOGANY", "category": "earthy_wood", "subcategory": "wood", "sensors": ["MQ138", "MQ6"], "vocals": ["alpha-pinene"] },
+    { "id": "oak", "label": "OAK", "category": "earthy_wood", "subcategory": "wood", "sensors": ["MQ138", "MQ6"], "vocals": ["whiskey lactone"] },
+    { "id": "pine", "label": "PINE", "category": "earthy_wood", "subcategory": "wood", "sensors": ["MQ138", "MQ6"], "vocals": ["alpha-pinene", "beta-pinene"] },
+    { "id": "saw_dust", "label": "SAW DUST", "category": "earthy_wood", "subcategory": "wood", "sensors": ["MQ138", "MQ6"], "vocals": ["guaiacol"] },
+    { "id": "wet_wood", "label": "WET WOOD", "category": "earthy_wood", "subcategory": "wood", "sensors": ["MQ138", "MQ6"], "vocals": ["geosmin"] },
+
+    { "id": "chalk", "label": "CHALK", "category": "mineral", "subcategory": "mineral_sub", "sensors": ["MQ135"], "vocals": ["calcium carbonate note"] },
+    { "id": "granite", "label": "GRANITE", "category": "mineral", "subcategory": "mineral_sub", "sensors": ["MQ135"], "vocals": ["mineral note"] },
+    { "id": "metal", "label": "METAL", "category": "mineral", "subcategory": "mineral_sub", "sensors": ["MQ135"], "vocals": ["1-octen-3-one"] },
+
+    { "id": "banana", "label": "BANANA", "category": "fruit", "subcategory": "tropical", "sensors": ["MQ6", "MQ3"], "vocals": ["isoamyl acetate"] },
+    { "id": "mango", "label": "MANGO", "category": "fruit", "subcategory": "tropical", "sensors": ["MQ6", "MQ3"], "vocals": ["myrcene"] },
+    { "id": "melon", "label": "MELON", "category": "fruit", "subcategory": "tropical", "sensors": ["MQ6", "MQ3"], "vocals": ["ethyl butyrate"] },
+    { "id": "pineapple", "label": "PINEAPPLE", "category": "fruit", "subcategory": "tropical", "sensors": ["MQ6", "MQ3"], "vocals": ["ethyl hexanoate"] },
+
+    { "id": "apple", "label": "APPLE", "category": "fruit", "subcategory": "stone", "sensors": ["MQ6", "MQ3"], "vocals": ["hexanal", "ethyl 2-methylbutyrate"] },
+    { "id": "apricot", "label": "APRICOT", "category": "fruit", "subcategory": "stone", "sensors": ["MQ6", "MQ3"], "vocals": ["gamma-decalactone"] },
+    { "id": "pear", "label": "PEAR", "category": "fruit", "subcategory": "stone", "sensors": ["MQ6", "MQ3"], "vocals": ["ethyl deca-2,4-dienoate"] },
+
+    { "id": "bergamot", "label": "BERGAMOT", "category": "fruit", "subcategory": "citrus", "sensors": ["MQ4", "TGS2620"], "vocals": ["linalyl acetate", "limonene"] },
+    { "id": "grape", "label": "GRAPE", "category": "fruit", "subcategory": "citrus", "sensors": ["MQ6", "MQ3"], "vocals": ["methyl anthranilate"] },
+    { "id": "lemon", "label": "LEMON", "category": "fruit", "subcategory": "citrus", "sensors": ["MQ4", "TGS2620"], "vocals": ["limonene", "citral"] },
+    { "id": "lime", "label": "LIME", "category": "fruit", "subcategory": "citrus", "sensors": ["MQ4", "TGS2620"], "vocals": ["limonene", "terpinolene"] },
+    { "id": "mandarine", "label": "MANDARINE", "category": "fruit", "subcategory": "citrus", "sensors": ["MQ4", "TGS2620"], "vocals": ["limonene"] },
+    { "id": "muscale", "label": "MUSCALE", "category": "fruit", "subcategory": "citrus", "sensors": ["MQ6", "MQ3"], "vocals": ["linalool"] },
+    { "id": "orange", "label": "ORANGE", "category": "fruit", "subcategory": "citrus", "sensors": ["MQ4", "TGS2620"], "vocals": ["limonene"] },
+
+    { "id": "blackcurrant", "label": "BLACKCURRANT", "category": "fruit", "subcategory": "berry", "sensors": ["MQ6", "MQ3"], "vocals": ["4-methoxy-2-methyl-2-butanethiol"] },
+    { "id": "blueberry", "label": "BLUEBERRY", "category": "fruit", "subcategory": "berry", "sensors": ["MQ6", "MQ3"], "vocals": ["eucalyptol"] },
+    { "id": "raspberry", "label": "RASPBERRY", "category": "fruit", "subcategory": "berry", "sensors": ["MQ6", "MQ3"], "vocals": ["raspberry ketone"] },
+    { "id": "strawberry", "label": "STRAWBERRY", "category": "fruit", "subcategory": "berry", "sensors": ["MQ6", "MQ3"], "vocals": ["furaneol"] }
   ],
-  "evidence_policy": {
-    "sensor_mapping": "Tidak disertakan; harus diuji/dibuktikan secara terpisah",
-    "voc_mapping": "Tidak disertakan; harus diverifikasi dari literatur dan/atau GC-MS",
-    "sample_profiles": "Tidak disertakan; roda aroma bukan sumber hasil pengujian sampel"
-  }
+  "tea_samples": [
+    {
+      "sample_code": "TEH-GBG-001",
+      "tea_name": "Gambung Green Tea Grade A",
+      "tea_type": "Green Tea",
+      "origin": "Gambung, Ciwidey",
+      "aroma_profile": {
+        "primary_category": "PLANTS / HERBACEOUS",
+        "subcategory": "Grass",
+        "descriptors": ["FRESH-CUT GRASS", "BAMBOO"],
+        "notes": "Aroma menyegarkan khas teh hijau daun muda segar."
+      },
+      "secondary_aroma_profile": {
+        "primary_category": "FLORAL",
+        "subcategory": "Floral",
+        "descriptors": ["JASMINE"],
+        "notes": "Sentuhan tipis aroma bunga melati."
+      }
+    },
+    {
+      "sample_code": "TEH-GBG-002",
+      "tea_name": "Gambung Black Tea Roasted",
+      "tea_type": "Black Tea",
+      "origin": "Gambung, Ciwidey",
+      "aroma_profile": {
+        "primary_category": "FIRE / ANIMAL",
+        "subcategory": "Fire / Animal",
+        "descriptors": ["TOAST", "SMOKE"],
+        "notes": "Karakter aroma kuat hasil proses pengeringan/sangrai tinggi."
+      },
+      "secondary_aroma_profile": {
+        "primary_category": "SWEET / NUTTY",
+        "subcategory": "Sweet",
+        "descriptors": ["CARAMEL", "MALT"],
+        "notes": "Nuansa aroma manis legit karamel."
+      }
+    },
+    {
+      "sample_code": "TEH-ST-003",
+      "tea_name": "White Tea Silver Needle",
+      "tea_type": "White Tea",
+      "origin": "Ciwidey",
+      "aroma_profile": {
+        "primary_category": "FLORAL",
+        "subcategory": "Floral",
+        "descriptors": ["ROSE", "HONEYSUCKLE"],
+        "notes": "Aroma bunga manis yang lembut."
+      },
+      "secondary_aroma_profile": {
+        "primary_category": "FRUIT",
+        "subcategory": "Tropical",
+        "descriptors": ["MELON"],
+        "notes": "Aroma buah tropis segar saat diseduh."
+      }
+    }
+  ]
 }

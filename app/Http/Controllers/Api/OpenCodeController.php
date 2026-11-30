@@ -552,21 +552,42 @@ class OpenCodeController extends Controller
                 }
             }
 
-            // t-nose menggunakan RAG read-only dari FastAPI, bukan MCP student demo.
-            // Jangan connect/disconnect MCP global tiap pesan: dapat memengaruhi sesi lain.
+            // Profil sensor lebih dahulu: hasilnya menentukan query RAG yang tepat.
+            $aromaMeta = ['status' => 'not_requested', 'code' => null, 'warning' => null,
+                'readings' => null, 'category' => null];
+            $aromaData = ['status' => 'not_requested', 'context' => '', 'profile' => null];
+            if ($useTnoseAgent) {
+                $aromaData = app(\App\Services\ChatAromaProfileService::class)
+                    ->contextFor($userPrompt, 60);
+                $profile = $aromaData['profile'] ?? null;
+                $aromaMeta = [
+                    'status' => $aromaData['status'] ?? 'unavailable',
+                    'code' => $aromaData['code'] ?? null,
+                    'warning' => $aromaData['warning'] ?? null,
+                    'readings' => is_array($profile) ? ($profile['berhasil'] ?? null) : null,
+                    'category' => is_array($profile) ? ($profile['kategori_utama_agregat'] ?? null) : null,
+                ];
+            }
+
+            // RAG tetap read-only. Untuk pertanyaan sampel gunakan kategori /
+            // deskriptor hasil FastAPI, bukan hanya prompt kode GM.
             $ragMeta = ['status' => 'not_requested', 'references' => [], 'warnings' => []];
             if ($useTnoseAgent) {
-                $ragData = $this->getRagContext($userPrompt);
+                $ragData = $this->getRagContext(
+                    $userPrompt,
+                    is_array($aromaData['profile'] ?? null) ? $aromaData['profile'] : null
+                );
                 $ragMeta = [
                     'status' => $ragData['status'],
                     'references' => $ragData['references'],
                     'warnings' => $ragData['warnings'],
                 ];
-                $messageText = $ragData['context'] . "\n\nPERTANYAAN PENGGUNA:\n" . $userPrompt;
+                $messageText = ($aromaData['context'] ?? '')
+                    . "\n\n" . $ragData['context']
+                    . "\n\nPERTANYAAN PENGGUNA:\n" . $userPrompt;
 
-                // Nonaktifkan tools untuk request jawaban berbasis referensi.
-                // Tetap pertahankan pilihan provider/model/agent dari frontend.
-                // Keberhasilan forwarding opsi ini perlu diverifikasi di OpenCodeClient.
+                // Pertahankan provider, model dan agent dari frontend;
+                // agent t-nose tidak perlu tool akses file atau internet.
                 $options['tools'] = [
                     'bash' => false, 'glob' => false, 'grep' => false,
                     'read' => false, 'edit' => false, 'write' => false,
@@ -584,7 +605,10 @@ class OpenCodeController extends Controller
                     'sesuai identitas sumber. Bila tidak ada referensi, katakan RAG tidak tersedia. ' .
                     'Jangan menggunakan tools, membaca file project, atau mengubah kode. ' .
                     'Tea Aroma Wheel hanyalah taksonomi deskriptor, bukan bukti sensor/VOC. ' .
-                    'SHAP menjelaskan prediksi model, bukan intensitas aroma.';
+                    'SHAP menjelaskan prediksi model, bukan intensitas aroma. ' .
+                    'Ketika kategori teratas kurang dari 50 persen, sebut paling sering muncul, BUKAN mayoritas. ' .
+                    'Data FastAPI adalah hasil hitung, bukan sitasi RAG. ' .
+                    'Jangan menafsirkan label taxonomy sebagai bukti kimia.';
             }
             $messageText = $styleInstruction . "\n\n" . $messageText;
 
@@ -639,6 +663,7 @@ class OpenCodeController extends Controller
                         'message' => $assistantMessage,
                     ],
                     'rag' => $ragMeta,
+                    'aroma' => $aromaMeta,
                 ]);
             }
 
@@ -1288,16 +1313,33 @@ class OpenCodeController extends Controller
      * Retrieval FastAPI: payload memakai `query`, respons memakai `results`.
      * Tidak menjalankan operasi tulis ke MySQL.
      */
-    private function getRagContext(string $prompt): array
+    private function getRagContext(string $prompt, ?array $aromaProfile = null): array
     {
         $result = ['status' => 'unavailable', 'references' => [], 'warnings' => [], 'context' => ''];
         try {
             $url = rtrim((string) config('services.tnose_xai.url', env('TNOSE_XAI_URL', 'http://127.0.0.1:5007')), '/');
-            $needsWheel = (bool) preg_match('/(jasmine|floral|fruity|aroma wheel|tea aroma wheel|roda aroma|subkategori|kategori aroma)/i', $prompt);
-            $topics = $needsWheel ? ['Tea Tasting Wheel Taxonomy'] : null;
-            $body = ['query' => mb_substr(trim($prompt), 0, 2000), 'top_k' => 4];
-            if ($topics !== null) {
-                $body['topics'] = $topics;
+            $isAromaProfile = is_array($aromaProfile)
+                && trim((string) ($aromaProfile['kategori_utama_agregat'] ?? '')) !== '';
+            $category = $isAromaProfile
+                ? trim((string) $aromaProfile['kategori_utama_agregat']) : '';
+            $descriptor = $isAromaProfile
+                ? trim((string) ($aromaProfile['deskriptor_utama_sekategori'][0]['nama'] ?? '')) : '';
+
+            if ($isAromaProfile) {
+                // Cari langsung di taxonomy sesuai hasil sensor terhitung.
+                $searchText = trim("Tea Aroma Wheel taxonomy kategori {$category} deskriptor {$descriptor}");
+                $body = [
+                    'query' => $searchText,
+                    'top_k' => 20,
+                    'topics' => ['Tea Tasting Wheel Taxonomy'],
+                ];
+            } else {
+                // Jaga perilaku pertanyaan Chat lama.
+                $needsWheel = (bool) preg_match('/(jasmine|floral|fruity|aroma wheel|tea aroma wheel|roda aroma|subkategori|kategori aroma)/i', $prompt);
+                $body = ['query' => mb_substr(trim($prompt), 0, 2000), 'top_k' => 4];
+                if ($needsWheel) {
+                    $body['topics'] = ['Tea Tasting Wheel Taxonomy'];
+                }
             }
 
             $response = Http::acceptJson()->asJson()->timeout(25)
@@ -1308,6 +1350,27 @@ class OpenCodeController extends Controller
             $references = $response->json('results', []);
             if (!is_array($references)) {
                 throw new \RuntimeException('Field results pada respons RAG tidak valid');
+            }
+
+            if ($isAromaProfile) {
+                // Kunci pengaman: singkirkan chunk aroma lain (seperti Earthy/Wood
+                // untuk kasus FLORAL/JASMINE), jangan sitasi berdasarkan similarity saja.
+                $references = array_values(array_filter($references, static function ($item) use ($category, $descriptor) {
+                    if (!is_array($item)) {
+                        return false;
+                    }
+                    $text = mb_strtoupper((string) ($item['chunk_content'] ?? ''));
+                    return ($descriptor !== '' && str_contains($text, mb_strtoupper($descriptor)))
+                        || str_contains($text, mb_strtoupper($category));
+                }));
+                usort($references, static function ($a, $b) use ($descriptor, $category) {
+                    $relevance = static function ($item) use ($descriptor, $category) {
+                        $text = mb_strtoupper((string) ($item['chunk_content'] ?? ''));
+                        return ($descriptor !== '' && str_contains($text, mb_strtoupper($descriptor)) ? 2 : 0)
+                            + (str_contains($text, mb_strtoupper($category)) ? 1 : 0);
+                    };
+                    return $relevance($b) <=> $relevance($a);
+                });
             }
 
             $chunks = [];
@@ -1338,11 +1401,13 @@ class OpenCodeController extends Controller
             $result['context'] = count($chunks)
                 ? "REFERENSI RAG DARI MYSQL (kutip berdasarkan nomor, jangan mengarang):\n"
                     . implode("\n\n", $chunks)
-                : 'REFERENSI RAG: tidak ada chunk yang berhasil ditemukan. Jangan mengaku telah membaca dokumen.';
+                : 'REFERENSI RAG: tidak ada chunk yang cocok dengan kategori/deskriptor aroma. Jangan mengarang sitasi atau mengutip aroma lain.';
 
             \Log::info('[T-Nose Chat RAG] Retrieval', [
                 'status' => $result['status'],
                 'references' => array_column($result['references'], 'document_name'),
+                'aroma_category' => $category ?? null,
+                'aroma_descriptor' => $descriptor ?? null,
             ]);
         } catch (\Throwable $e) {
             $result['warnings'][] = 'Retrieval RAG gagal: ' . $e->getMessage();

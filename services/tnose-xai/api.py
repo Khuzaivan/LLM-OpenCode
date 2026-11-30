@@ -142,3 +142,9 @@ def rag_search(body: RAGSearchRequest):
         raise HTTPException(503, 'Koneksi database RAG gagal') from exc
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+# BEGIN AROMA PROFILE INTEGRATION V1
+from aroma_profile_api import router as aroma_profile_router
+
+app.include_router(aroma_profile_router)
+# END AROMA PROFILE INTEGRATION V1
