@@ -1,52 +1,94 @@
-*.log
-.DS_Store
-.env
-.env.backup
-.env.production
-.phpactor.json
-.phpunit.result.cache
-/.fleet
-/.idea
-/.nova
-/.phpunit.cache
-/.vscode
-/.zed
-/auth.json
-/node_modules
-/public/build
-/public/hot
-/public/storage
-/storage/*.key
-/storage/pail
-/vendor
-Homestead.json
-Homestead.yaml
-Thumbs.db
-# Python Virtual Environment
-.venv/
-venv/
-env/
-
-# Python Cache
-__pycache__/
-*.pyc
-*.pyo
-.pytest_cache/
-
-# Environment Variables
+# ==========================================
+# Laravel / PHP
+# ==========================================
 .env
 .env.*
 !.env.example
 
-# Node.js
-node_modules/
+.phpactor.json
+.phpunit.result.cache
 
-# Build
+/vendor/
+/node_modules/
+
+/public/build/
+/public/hot
+/public/storage/
+
+/storage/*.key
+/storage/pail
+
+Homestead.json
+Homestead.yaml
+
+# ==========================================
+# IDE / Editor
+# ==========================================
+/.fleet/
+/.idea/
+/.nova/
+/.vscode/
+/.zed/
+
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# Python / FastAPI
+# ==========================================
+.venv/
+venv/
+env/
+
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==========================================
+# Node.js
+# ==========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ==========================================
+# Build Artifacts
+# ==========================================
 dist/
 build/
+*.egg-info/
 
-# Logs
+# ==========================================
+# Logs / Temporary Files
+# ==========================================
 *.log
+*.tmp
+*.temp
 
-# Python Notebook
+# ==========================================
+# Jupyter Notebook
+# ==========================================
 .ipynb_checkpoints/
+
+# ==========================================
+# Local Backups
+# ==========================================
+legacy_backup/
+*_backup.py
+*_backup.js
+*_backup.php
+*_backup.blade.php
+*_backup.json
+*_backup.pyc
+
+# ==========================================
+# OS Files
+# ==========================================
+.DS_Store
+Thumbs.db
