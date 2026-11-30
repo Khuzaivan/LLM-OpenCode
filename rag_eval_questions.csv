@@ -1,0 +1,27 @@
+﻿id,question,expected_topic,expected_sensor
+T01,"Menurut Tea Tasting Wheel, Jasmine termasuk kategori dan subkategori aroma apa?",Tea Tasting Wheel Taxonomy,
+T02,Deskriptor jasmine pada Tea Aroma Wheel berada di kelompok apa?,Tea Tasting Wheel Taxonomy,
+T03,"Apa perbedaan kategori utama, subkategori, dan deskriptor pada Tea Tasting Wheel?",Tea Tasting Wheel Taxonomy,
+T04,Jelaskan susunan taksonomi aroma floral pada Tea Aroma Wheel.,Tea Tasting Wheel Taxonomy,
+S01,Jelaskan fungsi dan gas sasaran sensor MQ2 berdasarkan datasheet.,Referensi Sensor MQ,mq2
+S02,Apa sensitivitas sensor MQ-2 dan keterbatasannya?,Referensi Sensor MQ,mq2
+S03,Bagaimana sensor MQ 2 merespons asap atau gas mudah terbakar?,Referensi Sensor MQ,mq2
+S04,Sebutkan gas yang dapat memengaruhi MQ135 menurut manual.,Referensi Sensor MQ,mq135
+S05,Apa perbedaan sasaran gas sensor MQ4 dengan MQ2?,Referensi Sensor MQ,mq4
+S06,Bagaimana sensitivitas MQ-7 terhadap karbon monoksida?,Referensi Sensor MQ,mq7
+S07,Apa fungsi sensor MQ6 dan batas penggunaannya?,Referensi Sensor MQ,mq6
+M01,Mengapa sensor MOS memiliki cross sensitivity terhadap beragam VOC?,Cross-Sensitivity Sensor MOS,
+M02,Bagaimana pengaruh kelembapan terhadap respons sensor metal oxide semiconductor?,Cross-Sensitivity Sensor MOS,
+M03,Apa keterbatasan spesifisitas sensor MOS dalam sistem electronic nose?,Cross-Sensitivity Sensor MOS,
+M04,Jelaskan drift sinyal dan kemungkinan interferensi pada array sensor gas MOS.,Cross-Sensitivity Sensor MOS,
+V01,Apa hubungan data electronic nose dengan analisis senyawa volatil menggunakan GC-MS?,Senyawa Volatil Teh dan GC-MS,
+V02,Bagaimana GC-MS digunakan untuk identifikasi senyawa volatil teh?,Senyawa Volatil Teh dan GC-MS,
+V03,Apa perbedaan hasil sensor E-Nose dan analisis GC-MS pada aroma teh?,Senyawa Volatil Teh dan GC-MS,
+V04,Jelaskan peran linalool dalam karakter aroma teh berdasarkan artikel ilmiah.,Senyawa Volatil Teh dan GC-MS,
+V05,Senyawa volatil apa yang diasosiasikan dengan karakter aroma floral pada teh?,Senyawa Volatil Teh dan GC-MS,
+E01,Bagaimana electronic nose digunakan dalam analisis aroma teh hijau?,E-Nose Green Tea Aroma,
+E02,Apa jenis data dan evaluasi yang dilaporkan pada studi electronic nose green tea aroma?,E-Nose Green Tea Aroma,
+G01,Apa temuan penelitian identifikasi teh hijau Gambung menggunakan electronic nose?,Identification of Gambung Green Tea,
+G02,Bagaimana teh hijau Gambung diklasifikasikan dalam penelitian yang tersedia?,Identification of Gambung Green Tea,
+C01,Bagaimana metode klasifikasi pola respons E-Nose digunakan untuk aroma teh?,Klasifikasi Aroma E-Nose,
+C02,Jelaskan penggunaan pola sensor dalam klasifikasi aroma E-Nose.,Klasifikasi Aroma E-Nose,
