@@ -206,9 +206,40 @@ class OpenCodeController extends Controller
             $response = $this->client->listSessions();
 
             if ($response->successful()) {
+                $payload = $response->json();
+
+                // Sesi narasi otomatis untuk dashboard XAI/profil aroma adalah
+                // proses internal, bukan percakapan yang dibuat dari Chat utama.
+                // Filter hanya daftar yang ditampilkan; jangan hapus sesi OpenCode.
+                $isInternal = static function ($session): bool {
+                    if (!is_array($session)) {
+                        return false;
+                    }
+
+                    $title = trim((string) ($session['title'] ?? $session['name'] ?? ''));
+                    return preg_match('/^(Narasi XAI\s*-|Penjelasan profil aroma\s*-)/iu', $title) === 1;
+                };
+
+                if (is_array($payload)) {
+                    // Bentuk respons OpenCode: array sesi secara langsung.
+                    if (array_is_list($payload)) {
+                        $payload = array_values(array_filter(
+                            $payload,
+                            static fn ($session) => !$isInternal($session)
+                        ));
+                    // Toleransi bentuk respons yang dibungkus pada "data".
+                    } elseif (isset($payload['data']) && is_array($payload['data'])
+                        && array_is_list($payload['data'])) {
+                        $payload['data'] = array_values(array_filter(
+                            $payload['data'],
+                            static fn ($session) => !$isInternal($session)
+                        ));
+                    }
+                }
+
                 return response()->json([
                     'status' => 'ok',
-                    'data' => $response->json(),
+                    'data' => $payload,
                 ]);
             }
 
