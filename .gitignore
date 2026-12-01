@@ -1,22 +1,26 @@
 # ==========================================
-# Laravel / PHP
+# Environment & Secrets
 # ==========================================
 .env
 .env.*
 !.env.example
 
+# ==========================================
+# Laravel / PHP
+# ==========================================
 .phpactor.json
 .phpunit.result.cache
 
 /vendor/
-/node_modules/
-
 /public/build/
 /public/hot
 /public/storage/
 
 /storage/*.key
 /storage/pail
+
+/database/*.sqlite
+/database/*.sqlite-journal
 
 Homestead.json
 Homestead.yaml
@@ -29,9 +33,6 @@ Homestead.yaml
 /.nova/
 /.vscode/
 /.zed/
-
-.DS_Store
-Thumbs.db
 
 # ==========================================
 # Python / FastAPI
@@ -48,6 +49,10 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+.coverage
+.coverage.*
+htmlcov/
 
 # ==========================================
 # Node.js
@@ -70,6 +75,7 @@ build/
 *.log
 *.tmp
 *.temp
+error.html
 
 # ==========================================
 # Jupyter Notebook
@@ -86,9 +92,32 @@ legacy_backup/
 *_backup.blade.php
 *_backup.json
 *_backup.pyc
+/app copy.py
+
+# ==========================================
+# Project Exports
+# ==========================================
+/Paper_Research.zip
+/Project_Magang_Latest.zip
 
 # ==========================================
 # OS Files
 # ==========================================
 .DS_Store
 Thumbs.db
+
+# ==========================================
+# Research Paper References
+# ==========================================
+/Bagas - LLM Evaluation of Few-Shot Prompting and LlamaIndex-Enhanced Text-to-SQL Generation.pdf
+/dataset_enose_3.pdf
+/dataset_enose_gambung2.pdf
+/dataset_gambung.pdf
+
+# ==========================================
+# Local Research Experiments
+# ==========================================
+/audit_target_aroma.py
+/cek_label_aroma.py
+/test_aroma_sampel_asli.py
+/test_rag.py
