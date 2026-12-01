@@ -1,0 +1,56 @@
+[
+  {
+    "kode_teh": "GM 651",
+    "berhasil": 5,
+    "total": 5,
+    "kategori_aroma_tersering": "PLANTS / HERBACEOUS",
+    "frekuensi_aroma_tersering": 5,
+    "konsistensi_kandidat_top1": 1.0,
+    "distribusi_kategori_aroma": {
+      "PLANTS / HERBACEOUS": 5
+    },
+    "catatan": "Konsistensi heuristik antar pembacaan, BUKAN akurasi aroma."
+  },
+  {
+    "kode_teh": "GM 659",
+    "berhasil": 5,
+    "total": 5,
+    "kategori_aroma_tersering": "EARTHY / WOOD",
+    "frekuensi_aroma_tersering": 2,
+    "konsistensi_kandidat_top1": 0.4,
+    "distribusi_kategori_aroma": {
+      "EARTHY / WOOD": 2,
+      "FRUIT": 1,
+      "FIRE / ANIMAL": 1,
+      "FLORAL": 1
+    },
+    "catatan": "Konsistensi heuristik antar pembacaan, BUKAN akurasi aroma."
+  },
+  {
+    "kode_teh": "GM 646",
+    "berhasil": 5,
+    "total": 5,
+    "kategori_aroma_tersering": "FLORAL",
+    "frekuensi_aroma_tersering": 4,
+    "konsistensi_kandidat_top1": 0.8,
+    "distribusi_kategori_aroma": {
+      "FLORAL": 4,
+      "FIRE / ANIMAL": 1
+    },
+    "catatan": "Konsistensi heuristik antar pembacaan, BUKAN akurasi aroma."
+  },
+  {
+    "kode_teh": "GM 680",
+    "berhasil": 5,
+    "total": 5,
+    "kategori_aroma_tersering": "EARTHY / WOOD",
+    "frekuensi_aroma_tersering": 3,
+    "konsistensi_kandidat_top1": 0.6,
+    "distribusi_kategori_aroma": {
+      "EARTHY / WOOD": 3,
+      "FRUIT": 1,
+      "PLANTS / HERBACEOUS": 1
+    },
+    "catatan": "Konsistensi heuristik antar pembacaan, BUKAN akurasi aroma."
+  }
+]

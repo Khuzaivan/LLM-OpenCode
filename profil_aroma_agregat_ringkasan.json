@@ -1,0 +1,203 @@
+[
+  {
+    "kode_teh": "GM 651",
+    "jumlah_pembacaan": 10,
+    "berhasil": 10,
+    "gagal": 0,
+    "prediksi_rf_counts": {
+      "D": 10
+    },
+    "kategori_utama_agregat": "PLANTS / HERBACEOUS",
+    "frekuensi_top1": 9,
+    "proporsi_kemunculan_top1": 0.9,
+    "rata_rata_skor_aturan_kategori_utama": 0.5319,
+    "distribusi_kandidat": {
+      "PLANTS / HERBACEOUS": 9,
+      "FLORAL": 1
+    },
+    "deskriptor_utama_sekategori": [
+      {
+        "nama": "ALFALFA",
+        "jumlah": 9
+      }
+    ],
+    "sensor_sering_dominan": [
+      {
+        "sensor": "MQ138",
+        "jumlah_top3": 10
+      },
+      {
+        "sensor": "MQ4",
+        "jumlah_top3": 9
+      },
+      {
+        "sensor": "TGS2602",
+        "jumlah_top3": 6
+      },
+      {
+        "sensor": "MQ7",
+        "jumlah_top3": 3
+      },
+      {
+        "sensor": "MQ3",
+        "jumlah_top3": 2
+      }
+    ],
+    "aroma_verified": false,
+    "peringatan": "Ini profil KANDIDAT berdasar voting aturan SHAP-taxonomy, bukan kepastian aroma, akurasi, atau probabilitas aroma."
+  },
+  {
+    "kode_teh": "GM 659",
+    "jumlah_pembacaan": 10,
+    "berhasil": 10,
+    "gagal": 0,
+    "prediksi_rf_counts": {
+      "C": 10
+    },
+    "kategori_utama_agregat": "FRUIT",
+    "frekuensi_top1": 6,
+    "proporsi_kemunculan_top1": 0.6,
+    "rata_rata_skor_aturan_kategori_utama": 0.485,
+    "distribusi_kandidat": {
+      "EARTHY / WOOD": 2,
+      "PLANTS / HERBACEOUS": 1,
+      "FRUIT": 6,
+      "FLORAL": 1
+    },
+    "deskriptor_utama_sekategori": [
+      {
+        "nama": "APPLE",
+        "jumlah": 6
+      }
+    ],
+    "sensor_sering_dominan": [
+      {
+        "sensor": "MQ3",
+        "jumlah_top3": 9
+      },
+      {
+        "sensor": "MQ6",
+        "jumlah_top3": 7
+      },
+      {
+        "sensor": "MQ2",
+        "jumlah_top3": 7
+      },
+      {
+        "sensor": "MQ135",
+        "jumlah_top3": 3
+      },
+      {
+        "sensor": "TGS2620",
+        "jumlah_top3": 2
+      }
+    ],
+    "aroma_verified": false,
+    "peringatan": "Ini profil KANDIDAT berdasar voting aturan SHAP-taxonomy, bukan kepastian aroma, akurasi, atau probabilitas aroma."
+  },
+  {
+    "kode_teh": "GM 646",
+    "jumlah_pembacaan": 10,
+    "berhasil": 10,
+    "gagal": 0,
+    "prediksi_rf_counts": {
+      "E": 10
+    },
+    "kategori_utama_agregat": "FLORAL",
+    "frekuensi_top1": 5,
+    "proporsi_kemunculan_top1": 0.5,
+    "rata_rata_skor_aturan_kategori_utama": 0.5165,
+    "distribusi_kandidat": {
+      "FLORAL": 5,
+      "FRUIT": 3,
+      "EARTHY / WOOD": 2
+    },
+    "deskriptor_utama_sekategori": [
+      {
+        "nama": "JASMINE",
+        "jumlah": 5
+      }
+    ],
+    "sensor_sering_dominan": [
+      {
+        "sensor": "MQ3",
+        "jumlah_top3": 7
+      },
+      {
+        "sensor": "MQ138",
+        "jumlah_top3": 6
+      },
+      {
+        "sensor": "MQ135",
+        "jumlah_top3": 5
+      },
+      {
+        "sensor": "MQ2",
+        "jumlah_top3": 5
+      },
+      {
+        "sensor": "MQ4",
+        "jumlah_top3": 4
+      }
+    ],
+    "aroma_verified": false,
+    "peringatan": "Ini profil KANDIDAT berdasar voting aturan SHAP-taxonomy, bukan kepastian aroma, akurasi, atau probabilitas aroma."
+  },
+  {
+    "kode_teh": "GM 680",
+    "jumlah_pembacaan": 10,
+    "berhasil": 10,
+    "gagal": 0,
+    "prediksi_rf_counts": {
+      "F": 8,
+      "A": 1,
+      "C": 1
+    },
+    "kategori_utama_agregat": "EARTHY / WOOD",
+    "frekuensi_top1": 5,
+    "proporsi_kemunculan_top1": 0.5,
+    "rata_rata_skor_aturan_kategori_utama": 0.6306,
+    "distribusi_kandidat": {
+      "EARTHY / WOOD": 5,
+      "PLANTS / HERBACEOUS": 1,
+      "FLORAL": 1,
+      "FIRE / ANIMAL": 1,
+      "MINERAL": 1,
+      "FRUIT": 1
+    },
+    "deskriptor_utama_sekategori": [
+      {
+        "nama": "CEDAR",
+        "jumlah": 3
+      },
+      {
+        "nama": "DECAYING BARK",
+        "jumlah": 2
+      }
+    ],
+    "sensor_sering_dominan": [
+      {
+        "sensor": "MQ138",
+        "jumlah_top3": 7
+      },
+      {
+        "sensor": "MQ6",
+        "jumlah_top3": 6
+      },
+      {
+        "sensor": "MQ2",
+        "jumlah_top3": 5
+      },
+      {
+        "sensor": "MQ3",
+        "jumlah_top3": 4
+      },
+      {
+        "sensor": "TGS2620",
+        "jumlah_top3": 3
+      }
+    ],
+    "aroma_verified": false,
+    "peringatan": "Ini profil KANDIDAT berdasar voting aturan SHAP-taxonomy, bukan kepastian aroma, akurasi, atau probabilitas aroma."
+  }
+]
