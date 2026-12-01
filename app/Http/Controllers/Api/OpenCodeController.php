@@ -639,7 +639,51 @@ class OpenCodeController extends Controller
                     'SHAP menjelaskan prediksi model, bukan intensitas aroma. ' .
                     'Ketika kategori teratas kurang dari 50 persen, sebut paling sering muncul, BUKAN mayoritas. ' .
                     'Data FastAPI adalah hasil hitung, bukan sitasi RAG. ' .
-                    'Jangan menafsirkan label taxonomy sebagai bukti kimia.';
+                    'Jangan menafsirkan label taxonomy sebagai bukti kimia. ' .
+                    // Gaya narasi konsisten dengan dashboard profil aroma, tetapi
+                    // tetap menyesuaikan pertanyaan pengguna.
+                    'Jawab dengan bahasa Indonesia yang NATURAL, mengalir, mudah ' .
+                    'dipahami mahasiswa dan pembimbing magang. Jangan hanya ' .
+                    'menyalin JSON atau menumpuk angka dalam daftar panjang. ' .
+                    'Jika pengguna meminta ANALISIS SAMPEL dan DATA HASIL ANALISIS ' .
+                    'SENSOR DARI FASTAPI tersedia, susun jawaban dalam lima ' .
+                    'bagian dengan judul: **Hasil prediksi aroma**, ' .
+                    '**Penjelasan sensor dan gas**, **Mengapa kandidat ini muncul?**, ' .
+                    '**Keterbatasan**, dan **Referensi**. ' .
+                    'Pada bagian Hasil, sebut jumlah pembacaan, voting kelas RF, ' .
+                    'kategori/deskriptor kandidat dan frekuensinya; hindari ' .
+                    'menyebut kandidat dengan frekuensi kurang dari atau sama ' .
+                    'dengan 50 persen sebagai mayoritas atau aroma dominan. ' .
+                    'Pada bagian sensor, jelaskan alur pola respons E-Nose menuju ' .
+                    'prediksi Random Forest dan kontribusi SHAP, lalu ceritakan ' .
+                    'karakteristik umum atau kelompok gas yang dapat direspons ' .
+                    'sensor paling berpengaruh HANYA bila tersedia dukungan ' .
+                    'eksplisit dari cuplikan RAG yang dikirim. ' .
+                    'Jika referensi sensor tidak tersedia, katakan karakteristik ' .
+                    'gas spesifik belum dapat dikonfirmasi dari referensi yang ' .
+                    'diterima; jangan mengarang target gas, nama molekul, ' .
+                    'konsentrasi, atau reaksi biokimia. ' .
+                    'Bedakan sensitivitas silang sensor terhadap gas dengan ' .
+                    'bukti keberadaan senyawa tertentu pada sampel. ' .
+                    'Pada bagian alasan kandidat, jelaskan secara eksplisit bahwa ' .
+                    'JASMINE/APPLE/CEDAR/dan deskriptor lain berasal dari aturan ' .
+                    'SHAP–taxonomy eksploratif, BUKAN identifikasi senyawa. ' .
+                    'Gunakan sitasi [R1], [R2], dan seterusnya hanya untuk klaim ' .
+                    'yang memang didukung cuplikan terkait, dan jangan mengaku ' .
+                    'ada referensi untuk sensor bila yang tersedia hanya taxonomy. ' .
+                    'Pada bagian keterbatasan, jelaskan bahwa frekuensi bukan ' .
+                    'probabilitas atau akurasi aroma dan perlu validasi sensori ' .
+                    'atau GC-MS. ' .
+                    'Jika data FastAPI untuk sampel GAGAL atau kode tidak ' .
+                    'tersedia, jangan membuat analisis atau nilai SHAP palsu; ' .
+                    'jelaskan keterbatasan akses secara singkat. ' .
+                    'Jika pertanyaan hanya TEORI UMUM atau percakapan biasa, ' .
+                    'jangan memaksakan lima bagian tersebut; jawab langsung ' .
+                    'sesuai maksud pertanyaan dengan narasi yang natural dan ' .
+                    'referensi yang relevan saja. ' .
+                    'Jika diminta membandingkan banyak sampel tetapi hanya ' .
+                    'tersedia profil satu sampel, jelaskan bahwa data sampel ' .
+                    'lain belum diambil; jangan mengarang perbandingan.';
             }
             $messageText = $styleInstruction . "\n\n" . $messageText;
 
@@ -1428,6 +1472,73 @@ class OpenCodeController extends Controller
                     };
                     return $relevance($b) <=> $relevance($a);
                 });
+            }
+
+            // Untuk profil sampel: gabungkan referensi taxonomy dengan referensi
+            // karakteristik sensor agar narasi gas berbasis sumber nyata.
+            // Jika retrieval sensor gagal, jawaban masih dapat memakai taxonomy.
+            if ($isAromaProfile) {
+                $taxonomyRefs = array_slice($references, 0, 2);
+                $sensorRefs = [];
+                $topSensors = array_values(array_filter(array_slice(array_map(
+                    static fn ($row) => is_array($row) ? trim((string) ($row['sensor'] ?? '')) : '',
+                    $aromaProfile['sensor_sering_dominan'] ?? []
+                ), 0, 3)));
+
+                if ($topSensors !== []) {
+                    try {
+                        $sensorQuery = 'datasheet electronic nose gas sensor MOS sensitivitas cross sensitivity '
+                            . implode(' ', $topSensors);
+                        $sensorResponse = Http::acceptJson()->asJson()->timeout(20)
+                            ->post("{$url}/api/rag-search", [
+                                'query' => $sensorQuery,
+                                'top_k' => 15,
+                            ]);
+
+                        if ($sensorResponse->successful()) {
+                            $sensorItems = $sensorResponse->json('results', []);
+                            if (is_array($sensorItems)) {
+                                $seen = [];
+                                foreach ($taxonomyRefs as $item) {
+                                    $seen[($item['document_name'] ?? '') . '|' . ($item['chunk_index'] ?? '')] = true;
+                                }
+                                foreach ($sensorItems as $item) {
+                                    if (!is_array($item)) {
+                                        continue;
+                                    }
+                                    $content = (string) ($item['chunk_content'] ?? '');
+                                    $document = (string) ($item['document_name'] ?? '');
+                                    $key = $document . '|' . ($item['chunk_index'] ?? '');
+                                    if ($content === '' || isset($seen[$key])) {
+                                        continue;
+                                    }
+                                    $mentionsSensor = false;
+                                    foreach ($topSensors as $sensor) {
+                                        if (stripos($content . ' ' . $document, $sensor) !== false) {
+                                            $mentionsSensor = true;
+                                            break;
+                                        }
+                                    }
+                                    $hasSensorInfo = preg_match('/(sensor|gas|MOS|sensitiv|SnO2|semikonduktor)/iu', $content) === 1;
+                                    if (!$mentionsSensor || !$hasSensorInfo) {
+                                        continue;
+                                    }
+                                    $seen[$key] = true;
+                                    $sensorRefs[] = $item;
+                                    if (count($sensorRefs) === 2) {
+                                        break;
+                                    }
+                                }
+                            }
+                        } else {
+                            $result['warnings'][] = 'Referensi sensor tidak tersedia (HTTP ' . $sensorResponse->status() . ').';
+                        }
+                    } catch (\Throwable $e) {
+                        $result['warnings'][] = 'Pencarian referensi sensor gagal.';
+                        \Log::warning('[T-Nose Chat RAG] Pencarian sensor gagal', ['error' => $e->getMessage()]);
+                    }
+                }
+                $references = array_merge($taxonomyRefs, $sensorRefs);
             }
 
             $chunks = [];
